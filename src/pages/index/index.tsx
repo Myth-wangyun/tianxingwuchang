@@ -100,38 +100,32 @@ const IndexPage = () => {
     return 'text-red-500';
   };
 
-  // 理性值状态
-  const getRationalityStatus = () => {
-    const r = gameStore.resources.rationality;
-    if (r >= 70) return '正常';
-    if (r >= 30) return '不稳定';
-    return '濒临崩溃';
-  };
-
   return (
-    <View className="min-h-full bg-gradient-to-b from-slate-900 to-slate-800">
-      {/* 顶部资源栏 */}
-      <View className="bg-slate-800 bg-opacity-80 backdrop-blur p-4 border-b border-slate-700">
+    <View className="min-h-full bg-gradient-to-b from-slate-900 to-slate-800 flex flex-row">
+      {/* 左侧：资源面板 */}
+      <View className="w-1/4 p-6 border-r border-slate-700 bg-slate-800 bg-opacity-50">
         {/* 负熵显示 */}
-        <View className="flex items-center justify-center gap-2 mb-4">
-          <ZapIcon size={32} color="#f59e0b" />
-          <Text className="text-3xl font-bold text-amber-400">
-            {formatNumber(gameStore.resources.negentropy)}
-          </Text>
-          <Text className="text-sm text-slate-400 ml-1">负熵</Text>
+        <View className="mb-6">
+          <Text className="text-sm text-slate-400 block mb-2">负熵</Text>
+          <View className="flex items-center gap-2">
+            <ZapIcon size={24} color="#f59e0b" />
+            <Text className="text-2xl font-bold text-amber-400">
+              {formatNumber(gameStore.resources.negentropy)}
+            </Text>
+          </View>
         </View>
 
         {/* 自动收集显示 */}
         {gameStore.items.I02.level > 0 && (
-          <View className="text-center mb-4">
-            <Text className="text-xs text-slate-400">
-              自动收集: {gameStore.items.I02.level * 5 * gameStore.items.I04.effect}/秒
+          <View className="mb-6">
+            <Text className="text-xs text-slate-500 block">
+              自动: {gameStore.items.I02.level * 5 * gameStore.items.I04.effect}/秒
             </Text>
           </View>
         )}
 
         {/* 其他资源 */}
-        <View className="grid grid-cols-2 gap-3">
+        <View className="space-y-3">
           {/* 观测数据 */}
           <Card className="bg-slate-700 bg-opacity-50 border-slate-600">
             <View className="p-3 flex items-center gap-2">
@@ -154,12 +148,16 @@ const IndexPage = () => {
                 <Text className={`text-sm font-semibold ${getRationalityColor()}`}>
                   {gameStore.resources.rationality}
                 </Text>
-                <Text className={`text-xs ${getRationalityColor()}`}>
-                  {getRationalityStatus()}
-                </Text>
               </View>
             </View>
           </Card>
+        </View>
+
+        {/* 章章信息 */}
+        <View className="mt-8">
+          <Text className="text-xs text-slate-500 block">
+            当前章节：{gameStore.chapter === 'prologue' ? '序章' : gameStore.chapter === 'chapter1' ? '第一章' : gameStore.chapter}
+          </Text>
         </View>
       </View>
 
@@ -167,8 +165,8 @@ const IndexPage = () => {
       <View className="flex-1 flex flex-col items-center justify-center p-6">
         {/* 连击显示 */}
         {combo > 1 && (
-          <View className="mb-4">
-            <Text className="text-2xl font-bold text-amber-400">
+          <View className="mb-6">
+            <Text className="text-3xl font-bold text-amber-400">
               {combo} 连击！
             </Text>
           </View>
@@ -177,7 +175,7 @@ const IndexPage = () => {
         {/* 点击效果 */}
         {showCollectEffect && (
           <View className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
-            <Text className={`text-2xl font-bold ${isCrit ? 'text-red-500' : 'text-amber-400'}`}>
+            <Text className={`text-3xl font-bold ${isCrit ? 'text-red-500' : 'text-amber-400'}`}>
               +{formatNumber(collectAmount)}
               {isCrit && ' 暴击！'}
             </Text>
@@ -187,53 +185,57 @@ const IndexPage = () => {
         {/* 主点击按钮 */}
         <Button
           onClick={handleClick}
-          className="w-48 h-48 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 shadow-2xl active:scale-95 transition-transform"
+          className="w-56 h-56 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 shadow-2xl active:scale-95 transition-transform"
         >
-          <View className="flex flex-col items-center gap-2">
-            <Sparkles size={48} color="#ffffff" />
-            <Text className="text-white text-lg font-bold">收集负熵</Text>
+          <View className="flex flex-col items-center gap-3">
+            <Sparkles size={64} color="#ffffff" />
+            <Text className="text-white text-xl font-bold">收集负熵</Text>
           </View>
         </Button>
 
         {/* 点击提示 */}
-        <Text className="mt-6 text-slate-400 text-sm text-center">
+        <Text className="mt-8 text-slate-400 text-sm text-center">
           点击收集负熵{gameStore.clickCombo > 0 && ` · 连击加成 +${(gameStore.clickCombo - 1) * 10}%`}
         </Text>
       </View>
 
-      {/* 底部功能按钮 */}
-      <View className="fixed bottom-0 left-0 right-0 bg-slate-800 bg-opacity-90 backdrop-blur border-t border-slate-700 p-4">
-        <View className="grid grid-cols-3 gap-3">
-          {/* 道具商店 */}
-          <Button onClick={goToShop} className="bg-slate-700 hover:bg-slate-600">
-            <View className="flex flex-col items-center gap-1">
-              <Zap size={20} color="#f59e0b" />
-              <Text className="text-white text-xs">道具商店</Text>
-            </View>
-          </Button>
-
-          {/* 碎片图鉴 */}
-          <Button onClick={goToFragments} className="bg-slate-700 hover:bg-slate-600">
-            <View className="flex flex-col items-center gap-1">
-              <Sparkles size={20} color="#a855f7" />
-              <Text className="text-white text-xs">碎片图鉴</Text>
-            </View>
-          </Button>
-
-          {/* 开发者模式 */}
-          <Button onClick={handleDeveloperMode} className="bg-red-600 hover:bg-red-700">
-            <View className="flex flex-col items-center gap-1">
-              <Text className="text-white text-xs font-bold">开发者</Text>
-              <Text className="text-white text-xs">+100万</Text>
-            </View>
-          </Button>
+      {/* 右侧：功能区域 */}
+      <View className="w-1/4 p-6 border-l border-slate-700 bg-slate-800 bg-opacity-50">
+        {/* 开发者模式 */}
+        <View className="mb-6">
+          <Card className="bg-red-600 bg-opacity-20 border-red-600">
+            <Button onClick={handleDeveloperMode} className="w-full bg-red-600 hover:bg-red-700 h-14">
+              <View className="flex flex-col items-center gap-1">
+                <Text className="text-white text-sm font-bold">开发者</Text>
+                <Text className="text-white text-xs">+100万</Text>
+              </View>
+            </Button>
+          </Card>
+          <Text className="text-xs text-slate-500 mt-2 text-center">快速获取资源</Text>
         </View>
 
-        {/* 章章信息 */}
-        <View className="mt-3 text-center">
-          <Text className="text-slate-500 text-xs">
-            当前章节：{gameStore.chapter === 'prologue' ? '序章' : gameStore.chapter === 'chapter1' ? '第一章' : gameStore.chapter}
-          </Text>
+        {/* 道具商店 */}
+        <View className="mb-4">
+          <Card className="bg-slate-700 bg-opacity-50 border-slate-600">
+            <Button onClick={goToShop} className="w-full bg-slate-700 hover:bg-slate-600 h-14">
+              <View className="flex flex-col items-center gap-2">
+                <Zap size={24} color="#f59e0b" />
+                <Text className="text-white text-sm">道具商店</Text>
+              </View>
+            </Button>
+          </Card>
+        </View>
+
+        {/* 碎片图鉴 */}
+        <View>
+          <Card className="bg-slate-700 bg-opacity-50 border-slate-600">
+            <Button onClick={goToFragments} className="w-full bg-slate-700 hover:bg-slate-600 h-14">
+              <View className="flex flex-col items-center gap-2">
+                <Sparkles size={24} color="#a855f7" />
+                <Text className="text-white text-sm">碎片图鉴</Text>
+              </View>
+            </Button>
+          </Card>
         </View>
       </View>
     </View>

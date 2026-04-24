@@ -10,7 +10,8 @@ export default defineAppConfig({
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#1e293b',
     navigationBarTitleText: '天行无常',
-    navigationBarTextStyle: 'white'
+    navigationBarTextStyle: 'white',
+    pageOrientation: 'landscape'
   },
   tabBar: {
     color: '#94a3b8',

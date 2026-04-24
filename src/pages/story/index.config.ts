@@ -1,3 +1,4 @@
 export default definePageConfig({
-  navigationBarTitleText: '剧情'
+  navigationBarTitleText: '剧情',
+  pageOrientation: 'landscape'
 });

@@ -1,3 +1,4 @@
 export default definePageConfig({
-  navigationBarTitleText: '碎片图鉴'
+  navigationBarTitleText: '碎片图鉴',
+  pageOrientation: 'landscape'
 });

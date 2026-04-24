@@ -74,25 +74,25 @@ const StartPage = () => {
       </View>
 
       {/* 主内容区 */}
-      <View className="relative z-10 flex flex-col items-center justify-center min-h-full px-6">
-        {/* 游戏标题 */}
-        <View className="mb-12 text-center">
+      <View className="relative z-10 flex flex-row items-center justify-center min-h-full px-12">
+        {/* 左侧：游戏标题 */}
+        <View className="mb-0 mr-16 text-center" style={{ minWidth: '400px' }}>
           <View className="flex justify-center mb-4">
-            <Sparkles size={64} color="#f59e0b" />
+            <Sparkles size={80} color="#f59e0b" />
           </View>
-          <Text className="block text-4xl font-bold text-white mb-2">天行无常</Text>
-          <Text className="text-lg text-slate-400">World in Collapse</Text>
+          <Text className="block text-5xl font-bold text-white mb-2">天行无常</Text>
+          <Text className="text-xl text-slate-400">World in Collapse</Text>
           {hasSave && (
-            <View className="mt-4">
-              <Text className="text-sm text-amber-400">
+            <View className="mt-6">
+              <Text className="text-base text-amber-400">
                 已收集 {gameStore.resources.negentropy.toLocaleString()} 负熵
               </Text>
             </View>
           )}
         </View>
 
-        {/* 主要按钮 */}
-        <View className="w-full max-w-sm space-y-4">
+        {/* 右侧：主要按钮 */}
+        <View className="w-full max-w-md space-y-4" style={{ minWidth: '400px' }}>
           {/* 开始游戏 / 继续游戏 */}
           <Card className="bg-slate-800 bg-opacity-60 backdrop-blur border-slate-700">
             <Button
@@ -143,11 +143,6 @@ const StartPage = () => {
               重新开始游戏
             </Button>
           </View>
-        </View>
-
-        {/* 版本信息 */}
-        <View className="mt-12 text-center">
-          <Text className="text-xs text-slate-600">v1.0.0</Text>
         </View>
       </View>
     </View>
