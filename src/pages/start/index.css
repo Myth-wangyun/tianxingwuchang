@@ -1,0 +1,17 @@
+/* 开始界面样式 */
+
+.bg-gradient-to-b {
+  background: linear-gradient(to bottom, #020617, #0f172a, #1e293b);
+}
+
+.bg-opacity-10 {
+  opacity: 0.1;
+}
+
+.bg-opacity-5 {
+  opacity: 0.05;
+}
+
+.bg-opacity-60 {
+  opacity: 0.6;
+}

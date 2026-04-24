@@ -80,14 +80,14 @@ const IndexPage = () => {
 
   // 导航到道具商店
   const goToShop = () => {
-    Taro.navigateTo({
+    Taro.switchTab({
       url: '/pages/shop/index',
     });
   };
 
   // 导航到碎片图鉴
   const goToFragments = () => {
-    Taro.navigateTo({
+    Taro.switchTab({
       url: '/pages/fragments/index',
     });
   };
