@@ -221,7 +221,7 @@ const IndexPage = () => {
         {/* 章章信息 */}
         <View className="mt-3 text-center">
           <Text className="text-slate-500 text-xs">
-            当前章节：{gameStore.chapter === 'prologue' ? '序章' : gameStore.chapter === 'chapter1' ? '第一章' : gameStore.chapter}
+            当前章节：{gameStore.currentChapter === 'prologue' ? '序章' : gameStore.currentChapter === 'chapter1' ? '第一章' : gameStore.currentChapter === 'chapter2' ? '第二章' : gameStore.currentChapter === 'chapter3' ? '第三章' : gameStore.currentChapter === 'chapter4' ? '第四章' : '终章'}
           </Text>
         </View>
       </View>

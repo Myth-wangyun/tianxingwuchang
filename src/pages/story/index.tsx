@@ -61,9 +61,9 @@ const StoryIndexPage = () => {
     if (chapter === 'prologue') {
       // 序章完成，给予初始奖励
       gameStore.resources.negentropy += 50;
-      gameStore.chapter = 'chapter1';
+      gameStore.currentChapter = 'chapter1';
     } else if (chapter === 'chapter1') {
-      gameStore.chapter = 'chapter2';
+      gameStore.currentChapter = 'chapter2';
     }
 
     // 显示完成提示

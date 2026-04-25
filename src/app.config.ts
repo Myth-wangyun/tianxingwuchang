@@ -2,6 +2,10 @@ export default defineAppConfig({
   pages: [
     'pages/start/index',
     'pages/index/index',
+    'pages/abilities/index',
+    'pages/regions/index',
+    'pages/npc/index',
+    'pages/anomalies/index',
     'pages/shop/index',
     'pages/fragments/index',
     'pages/story/index'
