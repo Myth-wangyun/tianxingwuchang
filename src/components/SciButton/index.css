@@ -1,0 +1,409 @@
+/* 科幻风格按钮样式 */
+
+/* ==================== 基础按钮 ==================== */
+.sci-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(0, 40, 80, 0.9), rgba(0, 20, 50, 0.95));
+  border: 1px solid rgba(0, 180, 255, 0.4);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 160px;
+  min-height: 48px;
+}
+
+/* 外圈装饰 */
+.sci-button__ring {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 180, 255, 0.3);
+  pointer-events: none;
+}
+
+.sci-button__ring--2 {
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: 1px solid rgba(0, 180, 255, 0.1);
+  border-radius: 12px;
+}
+
+/* 悬停效果 */
+.sci-button:hover {
+  border-color: rgba(0, 180, 255, 0.8);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0, 180, 255, 0.3);
+}
+
+/* 按下效果 */
+.sci-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(0, 180, 255, 0.2);
+}
+
+/* 按钮内容 */
+.sci-button__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sci-button__icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #00b4ff;
+}
+
+.sci-button__label {
+  color: #e0f4ff;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 10px rgba(0, 180, 255, 0.5);
+}
+
+.sci-button__arrow {
+  color: rgba(0, 180, 255, 0.6);
+  display: flex;
+  align-items: center;
+}
+
+/* 发光效果 */
+.sci-button__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 80%;
+  height: 60%;
+  background: radial-gradient(ellipse, rgba(0, 180, 255, 0.3), transparent 70%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.sci-button:hover .sci-button__glow {
+  opacity: 1;
+}
+
+/* 进度环 */
+.sci-button__progress-ring {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  border-radius: 11px;
+  border: 2px solid transparent;
+  background: linear-gradient(rgba(0, 40, 80, 0.95), rgba(0, 20, 50, 0.98)) padding-box,
+              conic-gradient(from 0deg, #00b4ff var(--progress, 0deg), transparent var(--progress, 0deg)) border-box;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.sci-button__progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* ==================== 按钮变体 ==================== */
+
+/* 主要按钮 */
+.sci-button--primary {
+  background: linear-gradient(135deg, rgba(0, 60, 120, 0.9), rgba(0, 30, 80, 0.95));
+  border-color: rgba(0, 180, 255, 0.5);
+}
+
+.sci-button--primary .sci-button__label {
+  color: #ffffff;
+  text-shadow: 0 0 15px rgba(0, 180, 255, 0.8);
+}
+
+/* 次要按钮 */
+.sci-button--secondary {
+  background: linear-gradient(135deg, rgba(30, 30, 50, 0.9), rgba(20, 20, 40, 0.95));
+  border-color: rgba(150, 150, 200, 0.4);
+}
+
+.sci-button--secondary:hover {
+  border-color: rgba(150, 150, 200, 0.8);
+  box-shadow: 0 4px 20px rgba(150, 150, 200, 0.2);
+}
+
+.sci-button--secondary .sci-button__icon-wrapper {
+  color: #9696c8;
+}
+
+.sci-button--secondary .sci-button__label {
+  color: #c0c0e0;
+  text-shadow: 0 0 10px rgba(150, 150, 200, 0.3);
+}
+
+/* 危险按钮 */
+.sci-button--danger {
+  background: linear-gradient(135deg, rgba(80, 20, 20, 0.9), rgba(50, 10, 10, 0.95));
+  border-color: rgba(255, 80, 80, 0.5);
+}
+
+.sci-button--danger:hover {
+  border-color: rgba(255, 80, 80, 0.8);
+  box-shadow: 0 4px 20px rgba(255, 80, 80, 0.3);
+}
+
+.sci-button--danger .sci-button__icon-wrapper {
+  color: #ff5050;
+}
+
+.sci-button--danger .sci-button__label {
+  color: #ffe0e0;
+  text-shadow: 0 0 10px rgba(255, 80, 80, 0.5);
+}
+
+/* 幽灵按钮 */
+.sci-button--ghost {
+  background: transparent;
+  border-color: rgba(0, 180, 255, 0.3);
+  min-width: 120px;
+}
+
+.sci-button--ghost:hover {
+  background: rgba(0, 180, 255, 0.1);
+  border-color: rgba(0, 180, 255, 0.6);
+}
+
+.sci-button--ghost .sci-button__label {
+  color: #80d0ff;
+  text-shadow: 0 0 8px rgba(0, 180, 255, 0.4);
+}
+
+/* 发光按钮 */
+.sci-button--glow {
+  background: linear-gradient(135deg, rgba(0, 100, 180, 0.9), rgba(0, 60, 120, 0.95));
+  border-color: rgba(0, 200, 255, 0.6);
+  box-shadow: 0 0 20px rgba(0, 200, 255, 0.3);
+}
+
+.sci-button--glow .sci-button__glow {
+  opacity: 1;
+}
+
+/* ==================== 按钮尺寸 ==================== */
+.sci-button--small {
+  padding: 8px 16px;
+  min-width: 100px;
+  min-height: 36px;
+  border-radius: 6px;
+}
+
+.sci-button--small .sci-button__label {
+  font-size: 13px;
+}
+
+.sci-button--large {
+  padding: 16px 32px;
+  min-width: 200px;
+  min-height: 56px;
+  border-radius: 10px;
+}
+
+.sci-button--large .sci-button__label {
+  font-size: 17px;
+}
+
+/* ==================== 禁用状态 ==================== */
+.sci-button--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ==================== 加载状态 ==================== */
+.sci-button--loading {
+  pointer-events: none;
+}
+
+.sci-button--loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid rgba(0, 180, 255, 0.3);
+  border-top-color: #00b4ff;
+  border-radius: 50%;
+  animation: sci-button-spin 1s linear infinite;
+}
+
+@keyframes sci-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==================== 长按状态 ==================== */
+.sci-button--holding {
+  border-color: rgba(0, 255, 180, 0.8);
+  box-shadow: 0 0 30px rgba(0, 255, 180, 0.5);
+}
+
+/* ==================== 计数显示 ==================== */
+.sci-button__count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: linear-gradient(135deg, #00b4ff, #0080ff);
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.sci-button__count-text {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ==================== 选择按钮 ==================== */
+.sci-choice-button {
+  position: relative;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, rgba(20, 30, 50, 0.9), rgba(15, 25, 45, 0.95));
+  border: 1px solid rgba(100, 150, 200, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.sci-choice-button__border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, rgba(100, 180, 255, 0.2), transparent) border-box;
+  pointer-events: none;
+}
+
+.sci-choice-button__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sci-choice-button__icon {
+  color: #64b4ff;
+  display: flex;
+  align-items: center;
+}
+
+.sci-choice-button__label {
+  color: #c0d8f0;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+}
+
+.sci-choice-button__indicator {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  background: #00ff88;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #00ff88;
+  animation: indicator-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes indicator-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translateY(-50%) scale(0.8);
+  }
+}
+
+.sci-choice-button:hover {
+  border-color: rgba(100, 180, 255, 0.6);
+  background: linear-gradient(135deg, rgba(30, 45, 70, 0.9), rgba(25, 40, 65, 0.95));
+}
+
+.sci-choice-button--selected {
+  border-color: rgba(0, 255, 136, 0.6);
+  background: linear-gradient(135deg, rgba(0, 60, 40, 0.9), rgba(0, 50, 30, 0.95));
+}
+
+.sci-choice-button--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ==================== 状态按钮 ==================== */
+.sci-state-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(30, 40, 60, 0.8);
+  border: 1px solid rgba(100, 120, 150, 0.3);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.sci-state-button__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.sci-state-button__label {
+  color: #a0b0c8;
+  font-size: 12px;
+}
+
+.sci-state-button--normal .sci-state-button__dot {
+  background: #00b4ff;
+  box-shadow: 0 0 8px #00b4ff;
+}
+
+.sci-state-button--warning .sci-state-button__dot {
+  background: #ffaa00;
+  box-shadow: 0 0 8px #ffaa00;
+}
+
+.sci-state-button--danger .sci-state-button__dot {
+  background: #ff5050;
+  box-shadow: 0 0 8px #ff5050;
+}
+
+.sci-state-button--success .sci-state-button__dot {
+  background: #00ff88;
+  box-shadow: 0 0 8px #00ff88;
+}
