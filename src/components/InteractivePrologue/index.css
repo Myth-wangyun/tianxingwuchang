@@ -1,0 +1,103 @@
+/* 序章交互页面样式 */
+
+/* 故障效果 */
+.prologue-glitch {
+  animation: glitch 0.3s ease-in-out;
+}
+
+@keyframes glitch {
+  0% {
+    transform: translate(0);
+    filter: none;
+  }
+  20% {
+    transform: translate(-2px, 2px);
+    filter: hue-rotate(90deg);
+  }
+  40% {
+    transform: translate(2px, -2px);
+    filter: hue-rotate(180deg);
+  }
+  60% {
+    transform: translate(-1px, -1px);
+    filter: hue-rotate(270deg);
+  }
+  80% {
+    transform: translate(1px, 1px);
+    filter: hue-rotate(360deg);
+  }
+  100% {
+    transform: translate(0);
+    filter: none;
+  }
+}
+
+/* 震动效果 */
+.prologue-shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  10%, 30%, 50%, 70%, 90% {
+    transform: translateX(-5px);
+  }
+  20%, 40%, 60%, 80% {
+    transform: translateX(5px);
+  }
+}
+
+/* 霜冻覆盖层 */
+.frost-overlay {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(200, 220, 255, 0.3) 0%, transparent 50%),
+    radial-gradient(ellipse at 0% 100%, rgba(200, 220, 255, 0.2) 0%, transparent 40%),
+    radial-gradient(ellipse at 100% 100%, rgba(200, 220, 255, 0.2) 0%, transparent 40%);
+  animation: frostSpread 2s ease-out forwards;
+}
+
+@keyframes frostSpread {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* 场景切换动画 */
+.scene-transition {
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 对话框动画 */
+.dialogue-appear {
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

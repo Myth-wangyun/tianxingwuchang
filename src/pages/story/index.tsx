@@ -1,17 +1,14 @@
 import { View } from '@tarojs/components';
 import { useEffect } from 'react';
 import Taro from '@tarojs/taro';
-import { useGameStore } from '@/store/gameStore';
-import StoryPage from '@/components/StoryPage';
-import { prologueStory, chapter1Story } from '@/data/stories';
+import InteractivePrologue from '@/components/InteractivePrologue';
 import './index.css';
 
 /**
  * 剧情播放页面
+ * 支持交互式序章和传统对话式剧情
  */
 const StoryIndexPage = () => {
-  const gameStore = useGameStore();
-
   useEffect(() => {
     // 获取参数
     const instance = Taro.getCurrentInstance();
@@ -37,35 +34,8 @@ const StoryIndexPage = () => {
     }, 300);
   }, []);
 
-  // 获取当前章节剧情
-  const getCurrentStory = () => {
-    const instance = Taro.getCurrentInstance();
-    const { chapter } = instance.router?.params || {};
-
-    switch (chapter) {
-      case 'prologue':
-        return prologueStory;
-      case 'chapter1':
-        return chapter1Story;
-      default:
-        return prologueStory;
-    }
-  };
-
   // 剧情完成处理
   const handleStoryComplete = () => {
-    const instance = Taro.getCurrentInstance();
-    const { chapter } = instance.router?.params || {};
-
-    // 更新游戏状态
-    if (chapter === 'prologue') {
-      // 序章完成，给予初始奖励
-      gameStore.resources.negentropy += 50;
-      gameStore.currentChapter = 'chapter1';
-    } else if (chapter === 'chapter1') {
-      gameStore.currentChapter = 'chapter2';
-    }
-
     // 显示完成提示
     Taro.showToast({
       title: '剧情完成',
@@ -81,14 +51,26 @@ const StoryIndexPage = () => {
     }, 1500);
   };
 
-  const currentStory = getCurrentStory();
+  // 获取当前章节
+  const instance = Taro.getCurrentInstance();
+  const { chapter } = instance.router?.params || {};
 
+  // 序章使用交互式页面
+  if (chapter === 'prologue') {
+    return (
+      <View className="w-full h-full">
+        <InteractivePrologue onComplete={handleStoryComplete} />
+      </View>
+    );
+  }
+
+  // 其他章节暂时使用旧逻辑（可以在此扩展）
   return (
-    <View className="w-full h-full">
-      <StoryPage
-        chapter={currentStory}
-        onComplete={handleStoryComplete}
-      />
+    <View className="w-full h-full bg-black flex items-center justify-center">
+      <View className="text-center">
+        <View className="text-amber-400 text-xl mb-4">{chapter}</View>
+        <View className="text-slate-400">该章节正在开发中...</View>
+      </View>
     </View>
   );
 };
