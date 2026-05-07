@@ -10,7 +10,7 @@ import {
   Brain, Play, ChevronRight, Bell, Ghost, Radio, Wifi, WifiOff, 
   Clock, Scan, Zap, Heart, Thermometer, Activity, UserX, CircleAlert
 } from 'lucide-react-taro';
-import './sciButton.css';
+import './index.css';
 
 // 图标映射
 const iconMap: Record<string, React.ComponentType<any>> = {

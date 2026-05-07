@@ -10,7 +10,7 @@ import {
   SCENE_IMAGE_URLS,
 } from '@/data/prologueScenes';
 import { SciButton, SciChoiceButton } from '@/components/SciButton';
-import './interactivePrologue.css';
+import './index.css';
 
 // 类型定义
 interface Dialogue {
