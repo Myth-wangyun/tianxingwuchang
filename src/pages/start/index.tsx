@@ -1,10 +1,12 @@
-import { View, Text } from '@tarojs/components';
+import { View, Text, Image } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Sparkles, Play, BookOpen, RotateCcw } from 'lucide-react-taro';
 import { useGameStore } from '@/store/gameStore';
 import './index.css';
+
+const BACKGROUND_IMAGE = 'https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2Fimage.png&nonce=43bc5d86-1373-4f5e-8606-2bb7dd14149e&project_id=7631959821998161930&sign=e21038788541e1d87e4dc9a4c18a49ff51a54a5cbd9d33380069702c18e268d4';
 
 /**
  * 游戏开始界面
@@ -65,13 +67,16 @@ const StartPage = () => {
   };
 
   return (
-    <View className="min-h-full bg-gradient-to-b from-slate-950 via-slate-900 to-slate-800">
-      {/* 背景装饰 */}
-      <View className="absolute inset-0 overflow-hidden pointer-events-none">
-        <View className="absolute top-20 left-10 w-32 h-32 bg-amber-500 bg-opacity-10 rounded-full blur-3xl" />
-        <View className="absolute bottom-40 right-10 w-48 h-48 bg-purple-500 bg-opacity-10 rounded-full blur-3xl" />
-        <View className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-blue-500 bg-opacity-5 rounded-full blur-3xl" />
-      </View>
+    <View className="min-h-full relative">
+      {/* 背景图片 */}
+      <Image
+        src={BACKGROUND_IMAGE}
+        className="absolute inset-0 w-full h-full"
+        mode="aspectFill"
+      />
+
+      {/* 半透明遮罩 */}
+      <View className="absolute inset-0 bg-black bg-opacity-60" />
 
       {/* 主内容区 */}
       <View className="relative z-10 flex flex-col items-center justify-center min-h-full px-6">
@@ -80,8 +85,8 @@ const StartPage = () => {
           <View className="flex justify-center mb-4">
             <Sparkles size={64} color="#f59e0b" />
           </View>
-          <Text className="block text-4xl font-bold text-white mb-2">天行无常</Text>
-          <Text className="text-lg text-slate-400">World in Collapse</Text>
+          <Text className="block text-4xl font-bold text-white mb-2">天行无常-末日</Text>
+          <Text className="text-lg text-slate-300">World in Collapse</Text>
           {hasSave && (
             <View className="mt-4">
               <Text className="text-sm text-amber-400">
