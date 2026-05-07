@@ -290,10 +290,17 @@ const InteractivePrologue: React.FC = () => {
 
   const currentScene = getSceneById(currentSceneId);
 
-  // 自动滚动到底部
+  // 自动滚动到底部 - 使用微信小程序兼容的方式
   const scrollToBottom = useCallback(() => {
     setTimeout(() => {
-      scrollRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      if (scrollRef.current) {
+        // 微信小程序兼容的滚动方式
+        try {
+          scrollRef.current?.setAttribute?.('scrollTop', 999999);
+        } catch (e) {
+          // 忽略错误
+        }
+      }
     }, 100);
   }, []);
 
@@ -433,7 +440,7 @@ const InteractivePrologue: React.FC = () => {
                         label={interaction.label}
                         icon={interaction.icon}
                         onClick={(e) => {
-                          e.stopPropagation?.();
+                          e?.stopPropagation?.();
                           if (interaction.resultDialogue) {
                             setTimeout(() => {
                               if (interaction.onComplete) {
