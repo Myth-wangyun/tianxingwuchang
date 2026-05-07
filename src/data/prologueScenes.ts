@@ -206,7 +206,7 @@ const scene2RandomEvent1: Scene = {
       id: 'check_phone',
       label: '掏出自己手机查看',
       icon: 'smartphone',
-      type: 'tap',
+      type: 'choice',
       choices: [
         {
           id: 'normal',
@@ -272,7 +272,7 @@ const scene2CatEvent: Scene = {
       id: 'ask_passerby',
       label: '询问路人',
       icon: 'message-circle',
-      type: 'tap',
+      type: 'choice',
       choices: [
         {
           id: 'ask_about_cat',
@@ -330,7 +330,7 @@ const scene3HospitalStart: Scene = {
       id: 'respond_feel',
       label: '回应',
       icon: 'message-circle',
-      type: 'tap',
+      type: 'choice',
       choices: [
         {
           id: 'maybe',
