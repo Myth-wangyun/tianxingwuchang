@@ -78,7 +78,7 @@ const scene1Wakeup: Scene = {
       label: '停止闹钟',
       icon: 'bell-off',
       type: 'tap',
-      onComplete: 'scene1_got_up',
+      onComplete: 'scene1_kitchen',
     },
   ],
 };

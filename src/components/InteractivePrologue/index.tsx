@@ -326,8 +326,8 @@ const InteractivePrologue: React.FC = () => {
   const handleInteractionComplete = useCallback((nextSceneId: string) => {
     const nextScene = getSceneById(nextSceneId);
     if (!nextScene) {
-      // 序章结束，返回主菜单
-      Taro.navigateTo({ url: '/pages/index/index' });
+      // 序章结束，返回主菜单（使用switchTab跳转tabBar页面）
+      Taro.switchTab({ url: '/pages/index/index' });
       return;
     }
 
