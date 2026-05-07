@@ -26,8 +26,8 @@ const StartPage = () => {
         url: '/pages/index/index',
       });
     } else {
-      // 进入序章剧情
-      Taro.navigateTo({
+      // 进入序章剧情 - 使用 reLaunch 可以跳转到任何页面
+      Taro.reLaunch({
         url: '/pages/story/index?chapter=prologue',
       });
     }
