@@ -47,7 +47,7 @@ const iconMap: Record<string, React.ComponentType<any>> = {
 interface SciButtonProps {
   label: string;
   icon?: string;
-  onClick?: () => void;
+  onClick?: (e?: any) => void;
   disabled?: boolean;
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'glow';
   size?: 'small' | 'medium' | 'large';
@@ -179,7 +179,7 @@ export const SciButton: React.FC<SciButtonProps> = ({
 interface SciChoiceButtonProps {
   label: string;
   icon?: string;
-  onClick?: () => void;
+  onClick?: (e?: any) => void;
   selected?: boolean;
   disabled?: boolean;
 }

@@ -268,7 +268,10 @@ const ChoiceInteraction: React.FC<{
             key={choice.id}
             label={choice.label}
             icon={choice.icon}
-            onClick={() => onSelect(choice)}
+            onClick={(e) => {
+              e?.stopPropagation?.();
+              onSelect(choice);
+            }}
           />
         ))}
       </View>
@@ -429,7 +432,8 @@ const InteractivePrologue: React.FC = () => {
                       <SciButton
                         label={interaction.label}
                         icon={interaction.icon}
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation?.();
                           if (interaction.resultDialogue) {
                             setTimeout(() => {
                               if (interaction.onComplete) {
