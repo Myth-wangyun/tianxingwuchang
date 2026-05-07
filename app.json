@@ -25,20 +25,20 @@
       {
         "pagePath": "pages/index/index",
         "text": "主页",
-        "iconPath": "./assets/tabbar/home.png",
-        "selectedIconPath": "./assets/tabbar/home-active.png"
+        "iconPath": "./src/assets/tabbar/home.png",
+        "selectedIconPath": "./src/assets/tabbar/home-active.png"
       },
       {
         "pagePath": "pages/shop/index",
         "text": "商店",
-        "iconPath": "./assets/tabbar/shopping-bag.png",
-        "selectedIconPath": "./assets/tabbar/shopping-bag-active.png"
+        "iconPath": "./src/assets/tabbar/shopping-bag.png",
+        "selectedIconPath": "./src/assets/tabbar/shopping-bag-active.png"
       },
       {
         "pagePath": "pages/fragments/index",
         "text": "图鉴",
-        "iconPath": "./assets/tabbar/book.png",
-        "selectedIconPath": "./assets/tabbar/book-active.png"
+        "iconPath": "./src/assets/tabbar/book.png",
+        "selectedIconPath": "./src/assets/tabbar/book-active.png"
       }
     ]
   },
