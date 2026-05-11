@@ -1,521 +1,335 @@
-/**
- * 交互式序章组件
- * 完整实现《如常的一天》5个场景
- */
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { View, Text, Image, ScrollView } from '@tarojs/components';
-import Taro from '@tarojs/taro';
-import { 
-  getSceneById, 
-  SCENE_IMAGE_URLS,
-} from '@/data/prologueScenes';
-import { SciButton, SciChoiceButton } from '@/components/SciButton';
-import './index.css';
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { View, Text, Image, ScrollView } from '@tarojs/components'
+import Taro from '@tarojs/taro'
+import CanvasRenderer from '../VisualNovel/CanvasRenderer'
+import { SciButton, SciChoiceButton } from '../SciButton'
+import { ALL_PROLOGUE_SCENES, getSceneById, getNextScene, type Interaction } from '../../data/prologueDialogues'
+import './index.css'
 
-// 类型定义
-interface Dialogue {
-  speaker: 'player' | 'narration' | 'system' | 'nurse' | 'patient' | 'guard' | 'stranger';
-  text: string;
-  emotion?: 'normal' | 'worried' | 'surprised' | 'confused';
-}
+export default function InteractivePrologue() {
+  const [currentSceneId, setCurrentSceneId] = useState('scene1_awakening')
+  const [currentDialogueIndex, setCurrentDialogueIndex] = useState(0)
+  const [displayedText, setDisplayedText] = useState('')
+  const [isTyping, setIsTyping] = useState(false)
+  const [countProgress, setCountProgress] = useState(0)
+  const [showNotificationOverlay, setShowNotificationOverlay] = useState(false)
+  const [notificationData] = useState<{ title: string; content: string }[]>([])
+  const [showGlitch] = useState(false)
 
-interface Choice {
-  id: string;
-  label: string;
-  icon?: string;
-  next: string;
-  resultDialogue?: Dialogue[];
-}
+  const textRef = useRef('')
+  const typingTimerRef = useRef<number>(0)
+  const interactionRef = useRef<{ type: string; required: number; current: number }>({ type: 'idle', required: 0, current: 0 })
 
-interface Interaction {
-  id: string;
-  label: string;
-  description?: string;
-  icon?: string;
-  type: 'tap' | 'hold' | 'count' | 'choice' | 'swipe';
-  count?: number;
-  duration?: number;
-  choices?: Choice[];
-  onComplete?: string;
-  resultDialogue?: Dialogue[];
-}
+  // 获取当前场景
+  const currentScene = getSceneById(currentSceneId)
+  const currentDialogue = currentScene?.dialogues[currentDialogueIndex]
 
-interface VisualEffect {
-  type: 'frost' | 'glitch' | 'shake' | 'scanline' | 'double_vision' | 'freeze_frame' | 'gray_haze' | 'energy_flow';
-  target?: string;
-  duration?: number;
-  intensity?: number;
-}
-
-// 说话人颜色映射
-const speakerColors: Record<string, string> = {
-  player: '#00ff88',
-  narration: '#c0c0c0',
-  system: '#00b4ff',
-  nurse: '#ff88cc',
-  patient: '#ffcc88',
-  guard: '#88ccff',
-  stranger: '#aaaaff',
-};
-
-// 视觉效果组件
-const VisualEffects: React.FC<{ effects: VisualEffect[], onEffectEnd?: () => void }> = ({ effects, onEffectEnd }) => {
+  // 打字机效果
   useEffect(() => {
-    if (effects.length > 0 && effects[0].duration) {
-      const timer = setTimeout(() => {
-        onEffectEnd?.();
-      }, effects[0].duration);
-      return () => clearTimeout(timer);
-    }
-  }, [effects, onEffectEnd]);
+    if (!currentDialogue) return
 
-  if (effects.length === 0) return null;
+    const fullText = currentDialogue.text
+    textRef.current = fullText
+    setDisplayedText('')
+    setIsTyping(true)
 
-  const effect = effects[0];
-  
-  return (
-    <View className={`visual-effect vfx-${effect.type}`}>
-      {effect.type === 'double_vision' && (
-        <View className="vfx-double-vision-content">
-          <Text className="vfx-text vfx-text-1">10:32</Text>
-          <Text className="vfx-text vfx-text-2">10:32</Text>
-        </View>
-      )}
-      {effect.type === 'energy_flow' && (
-        <View className="vfx-energy-particles">
-          {[...Array(12)].map((_, i) => (
-            <View key={i} className="vfx-particle" style={{ '--i': i } as Record<string, number>} />
-          ))}
-        </View>
-      )}
-    </View>
-  );
-};
-
-// 场景背景组件
-const SceneBackground: React.FC<{ imageKey: string }> = ({ imageKey }) => {
-  const imageUrl = SCENE_IMAGE_URLS[imageKey] || SCENE_IMAGE_URLS.bedroom;
-  
-  return (
-    <View className="scene-background">
-      <Image
-        className="scene-background__image"
-        src={imageUrl}
-        mode="aspectFill"
-      />
-      <View className="scene-background__overlay" />
-    </View>
-  );
-};
-
-// 时间位置显示
-const TimeLocationBar: React.FC<{ time: string; location: string }> = ({ time, location }) => {
-  return (
-    <View className="time-location-bar">
-      <View className="time-location-bar__time">
-        <Text className="time-location-bar__time-text">{time}</Text>
-      </View>
-      <View className="time-location-bar__location">
-        <Text className="time-location-bar__location-text">{location}</Text>
-      </View>
-    </View>
-  );
-};
-
-// 对话气泡组件
-const DialogueBubble: React.FC<{
-  dialogue: Dialogue;
-  onTap?: () => void;
-}> = ({ dialogue, onTap }) => {
-  const isNarration = dialogue.speaker === 'narration';
-  const isSystem = dialogue.speaker === 'system';
-  const color = speakerColors[dialogue.speaker] || '#ffffff';
-
-  return (
-    <View 
-      className={`dialogue-bubble ${isNarration ? 'dialogue-bubble--narration' : ''} ${isSystem ? 'dialogue-bubble--system' : ''}`}
-      onClick={onTap}
-    >
-      {!isNarration && !isSystem && (
-        <View className="dialogue-bubble__speaker" style={{ color }}>
-          <Text className="dialogue-bubble__speaker-text">
-            {dialogue.speaker === 'player' ? '你' : 
-             dialogue.speaker === 'nurse' ? '护士' :
-             dialogue.speaker === 'patient' ? '病人' :
-             dialogue.speaker === 'guard' ? '保安' : '陌生人'}
-          </Text>
-        </View>
-      )}
-      <View className="dialogue-bubble__content">
-        <Text className={`dialogue-bubble__text ${isSystem ? 'dialogue-bubble__text--system' : ''}`}>
-          {dialogue.text}
-        </Text>
-      </View>
-      {isSystem && (
-        <View className="dialogue-bubble__system-indicator" />
-      )}
-    </View>
-  );
-};
-
-// 计数交互组件
-const CountInteraction: React.FC<{
-  interaction: Interaction;
-  onComplete: () => void;
-}> = ({ interaction, onComplete }) => {
-  const [count, setCount] = useState(0);
-  const targetCount = interaction.count || 5;
-
-  const handleTap = () => {
-    if (count < targetCount) {
-      const newCount = count + 1;
-      setCount(newCount);
-      if (newCount >= targetCount) {
-        setTimeout(onComplete, 300);
-      }
-    }
-  };
-
-  return (
-    <View className="interaction-count">
-      <SciButton
-        label={interaction.label}
-        icon={interaction.icon}
-        onClick={handleTap}
-        countCurrent={count}
-        countTarget={targetCount}
-        variant="primary"
-      />
-    </View>
-  );
-};
-
-// 长按交互组件
-const HoldInteraction: React.FC<{
-  interaction: Interaction;
-  onComplete: () => void;
-}> = ({ interaction, onComplete }) => {
-  const [isHolding, setIsHolding] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const duration = interaction.duration || 3000;
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const handleTouchStart = () => {
-    setIsHolding(true);
-    const startTime = Date.now();
-    
-    const updateProgress = () => {
-      const elapsed = Date.now() - startTime;
-      const newProgress = Math.min(elapsed / duration, 1);
-      setProgress(newProgress);
-      
-      if (newProgress < 1) {
-        timerRef.current = setTimeout(updateProgress, 16);
+    let index = 0
+    const typeChar = () => {
+      if (index < fullText.length) {
+        setDisplayedText(fullText.slice(0, index + 1))
+        index++
+        typingTimerRef.current = setTimeout(typeChar, 50) as unknown as number
       } else {
-        setIsHolding(false);
-        onComplete();
+        setIsTyping(false)
       }
-    };
-    
-    updateProgress();
-  };
-
-  const handleTouchEnd = () => {
-    setIsHolding(false);
-    setProgress(0);
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
     }
-  };
 
-  return (
-    <View className="interaction-hold">
-      <View
-        className={`interaction-hold__button ${isHolding ? 'interaction-hold__button--active' : ''}`}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        onTouchCancel={handleTouchEnd}
-      >
-        <View 
-          className="interaction-hold__progress" 
-          style={{ transform: `scaleX(${progress})` }}
-        />
-        <View className="interaction-hold__content">
-          <Text className="interaction-hold__label">{interaction.label}</Text>
-          <Text className="interaction-hold__hint">
-            {isHolding ? '保持中...' : `长按 ${duration / 1000}秒`}
-          </Text>
-        </View>
-      </View>
-    </View>
-  );
-};
+    typeChar()
 
-// 选择交互组件
-const ChoiceInteraction: React.FC<{
-  interaction: Interaction;
-  onSelect: (choice: Choice) => void;
-}> = ({ interaction, onSelect }) => {
-  return (
-    <View className="interaction-choices">
-      <View className="interaction-choices__header">
-        <Text className="interaction-choices__title">选择行动</Text>
-      </View>
-      <View className="interaction-choices__list">
-        {interaction.choices?.map((choice) => (
-          <SciChoiceButton
-            key={choice.id}
-            label={choice.label}
-            icon={choice.icon}
-            onClick={(e) => {
-              e?.stopPropagation?.();
-              onSelect(choice);
-            }}
-          />
-        ))}
-      </View>
-    </View>
-  );
-};
-
-// 主组件
-const InteractivePrologue: React.FC = () => {
-  const [currentSceneId, setCurrentSceneId] = useState<string>('scene1_wakeup');
-  const [dialogueIndex, setDialogueIndex] = useState(0);
-  const [showInteractions, setShowInteractions] = useState(false);
-  const [activeEffects, setActiveEffects] = useState<VisualEffect[]>([]);
-  const [isTyping, setIsTyping] = useState(false);
-  const scrollRef = useRef<any>(null);
-
-  const currentScene = getSceneById(currentSceneId);
-
-  // 自动滚动到底部 - 使用微信小程序兼容的方式
-  const scrollToBottom = useCallback(() => {
-    setTimeout(() => {
-      if (scrollRef.current) {
-        // 微信小程序兼容的滚动方式
-        try {
-          scrollRef.current?.setAttribute?.('scrollTop', 999999);
-        } catch (e) {
-          // 忽略错误
-        }
+    return () => {
+      if (typingTimerRef.current) {
+        clearTimeout(typingTimerRef.current)
       }
-    }, 100);
-  }, []);
+    }
+  }, [currentSceneId, currentDialogueIndex])
 
-  // 下一条对话
-  const nextDialogue = useCallback(() => {
+  // 跳过打字
+  const handleSkipTyping = useCallback(() => {
+    if (typingTimerRef.current) {
+      clearTimeout(typingTimerRef.current)
+    }
+    setDisplayedText(textRef.current)
+    setIsTyping(false)
+  }, [])
+
+  // 显示下一句
+  const handleNextDialogue = useCallback(() => {
+    if (!currentScene) return
+
     if (isTyping) {
-      setIsTyping(false);
-      return;
+      handleSkipTyping()
+      return
     }
 
-    const scene = getSceneById(currentSceneId);
-    if (!scene) return;
-
-    if (dialogueIndex < scene.dialogues.length - 1) {
-      setDialogueIndex(dialogueIndex + 1);
-      scrollToBottom();
-    } else {
-      setShowInteractions(true);
+    if (currentDialogueIndex < currentScene.dialogues.length - 1) {
+      setCurrentDialogueIndex(prev => prev + 1)
     }
-  }, [currentSceneId, dialogueIndex, isTyping, scrollToBottom]);
+  }, [currentScene, currentDialogueIndex, isTyping, handleSkipTyping])
 
   // 处理交互完成
-  const handleInteractionComplete = useCallback((nextSceneId: string) => {
-    const nextScene = getSceneById(nextSceneId);
-    if (!nextScene) {
-      // 序章结束，返回主菜单（使用switchTab跳转tabBar页面）
-      Taro.switchTab({ url: '/pages/index/index' });
-      return;
+  const handleInteractionComplete = useCallback((nextSceneId?: string) => {
+    if (nextSceneId) {
+      if (nextSceneId.startsWith('/pages/')) {
+        Taro.reLaunch({ url: nextSceneId })
+      } else {
+        setCurrentSceneId(nextSceneId)
+        setCurrentDialogueIndex(0)
+        setDisplayedText('')
+        setCountProgress(0)
+        interactionRef.current = { type: 'idle', required: 0, current: 0 }
+      }
     }
+  }, [])
 
-    setCurrentSceneId(nextSceneId);
-    setDialogueIndex(0);
-    setShowInteractions(false);
-    scrollToBottom();
-  }, [scrollToBottom]);
+  // 处理计数交互
+  const handleCount = useCallback(() => {
+    const interaction = interactionRef.current
+    if (interaction.type !== 'count') return
+
+    const newCount = interaction.current + 1
+    interaction.current = newCount
+    setCountProgress(newCount)
+
+    if (newCount >= interaction.required) {
+      const sceneInteraction = currentScene?.interactions[0]
+      if (sceneInteraction?.onComplete) {
+        handleInteractionComplete(sceneInteraction.onComplete)
+      }
+    }
+  }, [currentScene, handleInteractionComplete])
 
   // 处理选择
-  const handleChoiceSelect = useCallback((choice: Choice) => {
-    if (choice.resultDialogue && choice.resultDialogue.length > 0) {
-      setTimeout(() => {
-        if (choice.next) {
-          handleInteractionComplete(choice.next);
-        }
-      }, 500);
-    } else if (choice.next) {
-      handleInteractionComplete(choice.next);
+  const handleChoice = useCallback((choice: { id: string; label: string; nextSceneId: string }) => {
+    if (choice.nextSceneId === 'return_home') {
+      Taro.switchTab({ url: '/pages/index/index' })
+    } else {
+      handleInteractionComplete(choice.nextSceneId)
     }
-  }, [handleInteractionComplete]);
+  }, [handleInteractionComplete])
 
-  // 点击跳过打字
-  const handleScreenTap = useCallback(() => {
-    if (isTyping) {
-      setIsTyping(false);
-    } else if (!showInteractions) {
-      nextDialogue();
-    }
-  }, [isTyping, showInteractions, nextDialogue]);
+  // 处理菜单选择
+  const handleMenuSelect = useCallback((choice: { id: string; label: string; nextSceneId: string }) => {
+    handleChoice(choice)
+  }, [handleChoice])
 
-  // 监听效果结束
-  const handleEffectEnd = useCallback(() => {
-    setActiveEffects([]);
-  }, []);
-
-  // 初始化场景效果
-  useEffect(() => {
-    if (currentScene?.effects && currentScene.effects.length > 0) {
-      setActiveEffects(currentScene.effects);
-    }
-  }, [currentSceneId]);
-
-  // 重置打字状态
-  useEffect(() => {
-    setIsTyping(true);
-  }, [currentSceneId, dialogueIndex]);
-
-  if (!currentScene) {
-    return (
-      <View className="interactive-prologue">
-        <View className="interactive-prologue__error">
-          <Text className="interactive-prologue__error-text">场景加载失败</Text>
-        </View>
-      </View>
-    );
+  // 获取当前场景的交互
+  const getSceneInteraction = (): Interaction | undefined => {
+    return currentScene?.interactions[0]
   }
 
-  const currentDialogue = currentScene.dialogues[dialogueIndex];
+  // 渲染背景
+  const renderBackground = () => {
+    if (!currentScene) return null
+
+    const bg = currentScene.background as { type: string; image?: string; colors?: string[] }
+
+    if (bg.type === 'image' && bg.image) {
+      return (
+        <Image
+          className="prologue-bg-image"
+          src={bg.image}
+          mode="aspectFill"
+        />
+      )
+    }
+
+    if (bg.type === 'gradient' && bg.colors) {
+      return (
+        <View
+          className="prologue-bg-gradient"
+          style={{
+            background: `linear-gradient(180deg, ${bg.colors.join(', ')})`
+          }}
+        />
+      )
+    }
+
+    return <View className="prologue-bg-default" />
+  }
+
+  // 获取当前交互类型
+  const sceneInteraction = getSceneInteraction()
+  const isLastDialogue = currentScene ? currentDialogueIndex >= currentScene.dialogues.length - 1 : false
+  const showInteractionButton = isLastDialogue && sceneInteraction
+
+  // 检查是否是最后一个场景
+  const sceneIndex = ALL_PROLOGUE_SCENES.findIndex(s => s.id === currentSceneId)
+  const isLastScene = sceneIndex === ALL_PROLOGUE_SCENES.length - 1
+  const endScene = isLastScene && isLastDialogue && !sceneInteraction
+
+  // 转换effects类型
+  const dialogueEffects = currentDialogue?.effects
+  const effectsArray = typeof dialogueEffects === 'string' 
+    ? [dialogueEffects] 
+    : (dialogueEffects || [])
+  const canvasEffects = effectsArray.map(e => {
+    return { type: e as any, active: true }
+  })
 
   return (
-    <View className="interactive-prologue" onClick={handleScreenTap}>
-      {/* 场景背景 */}
-      <SceneBackground imageKey={currentScene.imageKey} />
+    <View className={`prologue-container ${showGlitch ? 'glitch' : ''}`}>
+      {/* 背景 */}
+      {renderBackground()}
 
-      {/* 视觉效果层 */}
-      <View className="visual-effects-layer">
-        <VisualEffects effects={activeEffects} onEffectEnd={handleEffectEnd} />
-      </View>
+      {/* Canvas特效层 */}
+      <CanvasRenderer
+        effects={canvasEffects}
+        className="prologue-canvas"
+      />
 
-      {/* 内容层 */}
-      <View className="prologue-content">
-        {/* 时间地点栏 */}
-        <TimeLocationBar time={currentScene.time} location={currentScene.location} />
+      {/* 场景过渡动画 */}
+      {sceneIndex > 0 && <View className="scene-transition-overlay" />}
 
-        {/* 场景描述 */}
-        {currentScene.description && (
-          <View className="scene-description">
-            <Text className="scene-description__text">{currentScene.description}</Text>
+      {/* 通知弹窗 */}
+      {showNotificationOverlay && (
+        <View className="notification-overlay" onClick={() => setShowNotificationOverlay(false)}>
+          <View className="notification-panel">
+            <Text className="notification-title">{notificationData[0]?.title || '通知'}</Text>
+            {notificationData.map((item, index) => (
+              <View key={index} className="notification-item">
+                <Text className="notification-item-title">{item.title}</Text>
+                <Text className="notification-item-content">{item.content}</Text>
+              </View>
+            ))}
+            <SciButton
+              variant="primary"
+              size="medium"
+              label="关闭"
+              onClick={() => setShowNotificationOverlay(false)}
+            />
+          </View>
+        </View>
+      )}
+
+      <ScrollView
+        className="prologue-content"
+        scrollTop={0}
+        scrollWithAnimation
+      >
+        {/* 场景标题 */}
+        {currentScene?.name && (
+          <View className="scene-title">
+            <Text className="scene-title-text">{currentScene.name}</Text>
           </View>
         )}
 
-        {/* 对话区域 */}
-        <ScrollView
-          ref={scrollRef}
-          className="dialogue-area"
-          scrollY
-          enhanced
-          showScrollbar={false}
-        >
-          {/* 当前位置之前的对话 */}
-          {currentScene.dialogues.slice(0, dialogueIndex).map((d, i) => (
-            <DialogueBubble key={i} dialogue={d} />
-          ))}
-
-          {/* 当前对话 */}
-          {currentDialogue && (
-            <DialogueBubble dialogue={currentDialogue} />
-          )}
-
-          {/* 交互区域 */}
-          {showInteractions && currentScene.interactions.length > 0 && (
-            <View className="interactions-container">
-              {/* 点击交互 */}
-              {currentScene.interactions.map((interaction) => {
-                if (interaction.type === 'tap') {
-                  return (
-                    <View key={interaction.id} className="interaction-tap">
-                      <SciButton
-                        label={interaction.label}
-                        icon={interaction.icon}
-                        onClick={(e) => {
-                          e?.stopPropagation?.();
-                          if (interaction.resultDialogue) {
-                            setTimeout(() => {
-                              if (interaction.onComplete) {
-                                handleInteractionComplete(interaction.onComplete);
-                              }
-                            }, interaction.resultDialogue.length * 2000);
-                          } else if (interaction.onComplete) {
-                            handleInteractionComplete(interaction.onComplete);
-                          }
-                        }}
-                        variant="primary"
-                        size="large"
-                      />
-                    </View>
-                  );
-                }
-                
-                if (interaction.type === 'hold') {
-                  return (
-                    <HoldInteraction
-                      key={interaction.id}
-                      interaction={interaction}
-                      onComplete={() => {
-                        if (interaction.onComplete) {
-                          handleInteractionComplete(interaction.onComplete);
-                        }
-                      }}
-                    />
-                  );
-                }
-                
-                if (interaction.type === 'count') {
-                  return (
-                    <CountInteraction
-                      key={interaction.id}
-                      interaction={interaction}
-                      onComplete={() => {
-                        if (interaction.onComplete) {
-                          handleInteractionComplete(interaction.onComplete);
-                        }
-                      }}
-                    />
-                  );
-                }
-                
-                if (interaction.type === 'choice') {
-                  return (
-                    <ChoiceInteraction
-                      key={interaction.id}
-                      interaction={interaction}
-                      onSelect={handleChoiceSelect}
-                    />
-                  );
-                }
-                
-                return null;
-              })}
-            </View>
-          )}
-
-          {/* 底部占位 */}
-          <View className="dialogue-area__bottom" />
-        </ScrollView>
-
-        {/* 继续提示 */}
-        {!showInteractions && (
-          <View className="continue-hint">
-            <Text className="continue-hint__text">
-              {isTyping ? '点击跳过' : '点击继续'}
-            </Text>
+        {/* 角色名 */}
+        {currentDialogue?.speaker && (
+          <View className="dialogue-speaker">
+            <Text className="dialogue-speaker-text">{currentDialogue.speaker}</Text>
           </View>
         )}
-      </View>
+
+        {/* 对话内容 */}
+        <View className="dialogue-content" onClick={handleNextDialogue}>
+          <Text className="dialogue-text">
+            {displayedText}
+            {isTyping && <Text className="typing-cursor">|</Text>}
+          </Text>
+        </View>
+
+        {/* 下一句提示 */}
+        {!isTyping && currentDialogueIndex < (currentScene?.dialogues.length || 0) - 1 && (
+          <View className="next-hint">
+            <Text className="next-hint-text">点击继续</Text>
+          </View>
+        )}
+
+        {/* 交互按钮 */}
+        {showInteractionButton && sceneInteraction && (
+          <View className="interaction-container">
+            {/* 计数交互 */}
+            {sceneInteraction.type === 'count' && (
+              <View className="count-interaction">
+                <SciButton
+                  variant="primary"
+                  size="large"
+                  label={`点击 ${countProgress}/${sceneInteraction.countTarget}`}
+                  onClick={handleCount}
+                  disabled={countProgress >= (sceneInteraction.countTarget || 0)}
+                />
+              </View>
+            )}
+
+            {/* 普通交互 */}
+            {sceneInteraction.type === 'tap' && sceneInteraction.label && (
+              <SciButton
+                variant="primary"
+                size="large"
+                label={sceneInteraction.label}
+                onClick={() => handleInteractionComplete(sceneInteraction.onComplete)}
+              />
+            )}
+
+            {/* 选择交互 */}
+            {sceneInteraction.type === 'choice' && sceneInteraction.choices && (
+              <View className="choice-container">
+                {sceneInteraction.choices.map((choice) => (
+                  <SciChoiceButton
+                    key={choice.id}
+                    label={choice.label}
+                    onClick={() => handleChoice(choice)}
+                  />
+                ))}
+              </View>
+            )}
+
+            {/* 菜单交互 */}
+            {sceneInteraction.type === 'menu' && sceneInteraction.choices && (
+              <View className="menu-container">
+                <View className="menu-header">
+                  <Text className="menu-title">{sceneInteraction.label || '请选择'}</Text>
+                </View>
+                {sceneInteraction.choices.map((choice) => (
+                  <SciChoiceButton
+                    key={choice.id}
+                    label={choice.label}
+                    onClick={() => handleMenuSelect(choice)}
+                  />
+                ))}
+              </View>
+            )}
+
+            {/* 下一场景按钮 */}
+            {sceneInteraction.type === 'next' && (
+              <SciButton
+                variant="glow"
+                size="large"
+                label="继续"
+                onClick={() => {
+                  const next = getNextScene(sceneIndex)
+                  if (next) {
+                    handleInteractionComplete(next.id)
+                  }
+                }}
+              />
+            )}
+          </View>
+        )}
+
+        {/* 结束提示 */}
+        {endScene && (
+          <View className="end-scene">
+            <Text className="block text-lg text-gray-400 mb-4">序章结束</Text>
+            <SciButton
+              variant="glow"
+              size="large"
+              label="返回主页"
+              onClick={() => handleInteractionComplete('/pages/index/index')}
+            />
+          </View>
+        )}
+      </ScrollView>
     </View>
-  );
-};
-
-export default InteractivePrologue;
+  )
+}
