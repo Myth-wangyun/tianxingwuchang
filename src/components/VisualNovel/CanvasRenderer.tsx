@@ -2,27 +2,31 @@
 import { Component } from 'react'
 import { Canvas, View } from '@tarojs/components'
 import Taro from '@tarojs/taro'
-import { ICanvasEffect, EffectType } from './types'
-import { createEffect } from './effects'
+
+interface EffectConfig {
+  type: string
+  active?: boolean
+}
 
 interface Props {
   width?: number
   height?: number
-  effects?: { type: EffectType; active: boolean }[]
+  effects?: EffectConfig[]
   className?: string
+  canvasId?: string
 }
 
 interface State {
   canvasWidth: number
   canvasHeight: number
-  activeEffects: Map<string, ICanvasEffect>
+  activeEffectTypes: string[]
 }
 
 export default class CanvasRenderer extends Component<Props, State> {
   state: State = {
     canvasWidth: 350,
     canvasHeight: 500,
-    activeEffects: new Map(),
+    activeEffectTypes: [],
   }
 
   componentDidMount(): void {
@@ -31,9 +35,11 @@ export default class CanvasRenderer extends Component<Props, State> {
   }
 
   componentDidUpdate(prevProps: Props): void {
-    // 更新激活的特效
     if (this.props.effects !== prevProps.effects) {
-      this.updateEffects()
+      const newTypes = (this.props.effects || [])
+        .filter(e => e && e.active)
+        .map(e => e.type)
+      this.setState({ activeEffectTypes: newTypes })
     }
   }
 
@@ -41,11 +47,10 @@ export default class CanvasRenderer extends Component<Props, State> {
     this.stopAnimationLoop()
   }
 
-  // 私有属性放在 lifecycle 方法之后
-  private canvasId = 'visual-novel-canvas'
-  private ctx: CanvasRenderingContext2D | null = null
-  private animationTimer: ReturnType<typeof setInterval> | null = null
 
+  private ctx: CanvasRenderingContext2D | null = null
+  private animationTimer: number | null = null
+  private canvasId = 'visual-novel-canvas'
   private initCanvas(): void {
     const sysInfo = Taro.getSystemInfoSync()
     const width = this.props.width || sysInfo.windowWidth
@@ -56,16 +61,14 @@ export default class CanvasRenderer extends Component<Props, State> {
       canvasHeight: height,
     })
 
-    // 初始化 Canvas 上下文
     setTimeout(() => {
       const query = Taro.createSelectorQuery()
       query
         .select(`#${this.canvasId}`)
-        .node((res) => {
+        .node((res: any) => {
           if (res && res.node) {
             this.ctx = res.node.getContext('2d')
-            // 设置 Canvas 尺寸
-            const canvas = res.node as HTMLCanvasElement
+            const canvas = res.node as any
             canvas.width = width
             canvas.height = height
           }
@@ -74,47 +77,10 @@ export default class CanvasRenderer extends Component<Props, State> {
     }, 100)
   }
 
-  private updateEffects(): void {
-    const effects = this.props.effects || []
-    const newActiveEffects = new Map<string, ICanvasEffect>()
-
-    effects.forEach((effect) => {
-      if (effect.active) {
-        let existingEffect = this.state.activeEffects.get(effect.type)
-
-        if (!existingEffect) {
-          // 创建新特效
-          try {
-            const newEffect = createEffect(effect.type)
-            if (newEffect) {
-              newEffect.start()
-              existingEffect = newEffect
-            }
-          } catch (e) {
-            console.error(`Failed to create effect ${effect.type}:`, e)
-          }
-        }
-
-        if (existingEffect) {
-          newActiveEffects.set(effect.type, existingEffect)
-        }
-      }
-    })
-
-    // 停止不再激活的特效
-    this.state.activeEffects.forEach((effect, type) => {
-      if (!newActiveEffects.has(type)) {
-        effect.stop()
-      }
-    })
-
-    this.setState({ activeEffects: newActiveEffects })
-  }
-
   private startAnimationLoop(): void {
     this.animationTimer = setInterval(() => {
       this.renderFrame()
-    }, 16) // 约60fps
+    }, 16) as unknown as number
   }
 
   private stopAnimationLoop(): void {
@@ -125,25 +91,38 @@ export default class CanvasRenderer extends Component<Props, State> {
   }
 
   private renderFrame(): void {
-    const { canvasWidth, canvasHeight, activeEffects } = this.state
-
+    const { canvasWidth, canvasHeight, activeEffectTypes } = this.state
     if (!this.ctx) return
 
-    // 清空画布
     this.ctx.clearRect(0, 0, canvasWidth, canvasHeight)
 
-    // 更新并渲染所有激活的特效
-    activeEffects.forEach((effect) => {
-      if (effect.isActive()) {
-        effect.update?.()
-        effect.render?.(this.ctx!)
+    // 简单的扫描线效果
+    if (activeEffectTypes.includes('scanlines')) {
+      this.ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'
+      for (let y = 0; y < canvasHeight; y += 4) {
+        this.ctx.fillRect(0, y, canvasWidth, 2)
       }
-    })
+    }
+
+    // 雪花效果
+    if (activeEffectTypes.includes('snow')) {
+      this.ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'
+      for (let i = 0; i < 50; i++) {
+        const x = Math.random() * canvasWidth
+        const y = Math.random() * canvasHeight
+        this.ctx.fillRect(x, y, 2, 2)
+      }
+    }
+
+    // RGB偏移效果示意
+    if (activeEffectTypes.includes('rgb_shift')) {
+      this.ctx.fillStyle = 'rgba(255, 0, 0, 0.1)'
+      this.ctx.fillRect(0, 0, canvasWidth, canvasHeight)
+    }
   }
 
   render(): JSX.Element {
     const { canvasWidth, canvasHeight } = this.state
-
     return (
       <View className="canvas-renderer">
         <Canvas

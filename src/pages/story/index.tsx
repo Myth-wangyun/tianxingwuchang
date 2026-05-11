@@ -8,7 +8,7 @@ import InteractivePrologue from '@/components/InteractivePrologue';
 export default function StoryPage() {
   return (
     <View className="story-page">
-      <InteractivePrologue prologueId="prologue_scene1" />
+      <InteractivePrologue />
     </View>
   );
 }

@@ -1,84 +1,70 @@
-/* 交互式序章组件样式 */
-
-/* 容器 */
-.interactive-prologue {
-  position: relative;
+.prologue-container {
   width: 100%;
   height: 100vh;
-  background-color: #0a0a0f;
+  position: relative;
+  background: #0a0a12;
   overflow: hidden;
 }
 
-/* 场景背景 */
-.scene-background {
+.prologue-canvas {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  z-index: 1;
 }
 
-/* 场景标题 */
-.scene-header {
-  position: absolute;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 8px 16px;
-  background: rgba(0, 0, 0, 0.6);
-  border-radius: 20px;
-  z-index: 20;
+.prologue-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
-/* 通知弹窗 */
-.notification-popup {
+.scene-subtitle {
   position: absolute;
-  top: 80px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 85%;
-  padding: 16px;
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 12px;
-  z-index: 100;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-/* 对话框容器 */
-.dialogue-container {
-  position: absolute;
-  bottom: 80px;
+  top: 60px;
   left: 0;
   right: 0;
-  padding: 16px;
-  z-index: 50;
+  text-align: center;
+  color: #8b9dc3;
+  font-size: 14px;
+  letter-spacing: 2px;
 }
 
-/* 说话者名称 */
-.speaker-name {
-  margin-bottom: 8px;
-  padding: 4px 12px;
-  background: rgba(255, 180, 0, 0.2);
-  border-left: 3px solid #ffb400;
-  border-radius: 0 8px 8px 0;
-  display: inline-block;
+.dialogue-box {
+  background: rgba(10, 10, 18, 0.85);
+  border: 1px solid rgba(139, 157, 195, 0.3);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
 }
 
-/* 对话文字 */
+.dialogue-speaker {
+  color: #ff6b6b;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
 .dialogue-text {
-  background: rgba(0, 0, 0, 0.75);
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  min-height: 80px;
-  margin-bottom: 12px;
+  color: #c9d1e0;
+  font-size: 16px;
+  line-height: 1.8;
+  min-height: 60px;
 }
 
-/* 闪烁光标 */
-.blinking-cursor {
+.cursor {
   animation: blink 0.8s infinite;
-  color: #ffb400;
+  color: #00ff88;
 }
 
 @keyframes blink {
@@ -86,102 +72,79 @@
   51%, 100% { opacity: 0; }
 }
 
-/* 交互区域 */
 .interaction-area {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
+  margin-bottom: 20px;
 }
 
-/* 点击交互 */
-.tap-interaction {
-  width: 100%;
+.tap-hint {
   display: flex;
   justify-content: center;
 }
 
-/* 计数交互 */
-.count-interaction {
-  width: 100%;
-  display: flex;
-  justify-content: center;
+.tap-button {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 1px solid #00ff88;
+  border-radius: 8px;
+  padding: 15px 40px;
+  color: #00ff88;
+  font-size: 16px;
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+  cursor: pointer;
 }
 
-/* 长按交互 */
-.hold-interaction {
-  width: 100%;
-  display: flex;
-  justify-content: center;
+.tap-button:active {
+  transform: scale(0.95);
+  background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
 }
 
-/* 选项容器 */
-.choices-container {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* 菜单容器 */
-.menu-container {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* 继续提示 */
-.continue-hint {
+.timer-hold {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 1px solid #ffaa00;
+  border-radius: 8px;
+  padding: 15px 40px;
+  color: #ffaa00;
+  font-size: 16px;
   text-align: center;
-  padding: 8px;
-  animation: pulse 2s infinite;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
+.timer-progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(255, 170, 0, 0.2);
+  transition: width 0.05s linear;
 }
 
-/* 进度指示器 */
-.progress-indicator {
+.menu-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.menu-option {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  border: 1px solid #4a9eff;
+  border-radius: 8px;
+  padding: 15px 20px;
+  color: #4a9eff;
+  font-size: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.menu-option:active {
+  background: rgba(74, 158, 255, 0.2);
+  transform: scale(0.98);
+}
+
+.skip-hint {
   position: absolute;
   bottom: 20px;
-  left: 16px;
-  right: 16px;
-  z-index: 50;
-}
-
-.progress-bar {
-  height: 3px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #ffb400, #ff6600);
-  transition: width 0.3s ease;
-}
-
-/* 加载状态 */
-.prologue-loading {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
-  background: #0a0a0f;
-}
-
-/* Canvas渲染器 */
-.canvas-renderer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 10;
-  pointer-events: none;
+  right: 20px;
+  opacity: 0.5;
 }

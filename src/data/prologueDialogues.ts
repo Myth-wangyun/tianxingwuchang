@@ -5,11 +5,9 @@
 export interface Scene {
   id: string
   name: string
-  background: {
-    type: string
-    colors?: string[]
-    image?: string
-  }
+  title?: string
+  subtitle?: string
+  background: Background
   dialogues: Dialogue[]
   interactions: Interaction[]
   effects?: string[]
@@ -21,24 +19,36 @@ export interface Dialogue {
   speaker?: string
   text: string
   effects?: string[]
+  nextDialogueId?: string
+  nextSceneId?: string
 }
 
 export interface Interaction {
   id: string
+  dialogueId: string
   type: 'choice' | 'count' | 'hold' | 'tap' | 'menu' | 'next'
-  label: string
-  icon?: string
-  choices?: { id: string; label: string; nextSceneId: string }[]
-  countTarget?: number
-  progressDuration?: number
+  label?: string  // 显示的按钮文本
+  choices?: { id: string; text: string; nextDialogueId?: string; nextSceneId?: string }[]
+  targetCount?: number  // 计数交互的目标次数
+  duration?: number  // 长按交互的持续时间(毫秒)
+  nextDialogueId?: string
   nextSceneId?: string
-  onComplete?: string
+  effect?: string  // 交互触发时的特效
+}
+
+export interface Background {
+  type: string
+  colors?: string[]
+  direction?: string
+  image?: string
 }
 
 // ==================== 场景一：醒来 ====================
 export const scene1Awakening = {
   id: 'prologue_scene1',
   name: '场景一：醒来',
+  title: '07:30',
+  subtitle: '江源公寓302室',
   background: {
     type: 'gradient',
     colors: ['#1a1a2e', '#16213e'],
@@ -208,6 +218,8 @@ export const scene1Awakening = {
 export const scene2Commute = {
   id: 'prologue_scene2',
   name: '场景二：上班路',
+  title: '08:00',
+  subtitle: '江源市主干道',
   background: {
     type: 'gradient',
     colors: ['#2d1b4e', '#1a1a2e'],
@@ -310,6 +322,8 @@ export const scene2Commute = {
 export const scene3Handover = {
   id: 'prologue_scene3',
   name: '场景三：医院交班',
+  title: '09:00',
+  subtitle: '江源市中心医院',
   background: {
     type: 'gradient',
     colors: ['#1a2a3a', '#0f1a2a'],
@@ -448,6 +462,8 @@ export const scene3Handover = {
 export const scene4Entropy = {
   id: 'prologue_scene4',
   name: '场景四：第一例熵增病',
+  title: '10:30',
+  subtitle: '江源市中心医院急诊室',
   background: {
     type: 'gradient',
     colors: ['#3a1a1a', '#2a0f0f'],
@@ -570,6 +586,8 @@ export const scene4Entropy = {
 export const scene5Lunch = {
   id: 'prologue_scene5',
   name: '场景五：午休',
+  title: '12:00',
+  subtitle: '江源市中心医院食堂',
   background: {
     type: 'gradient',
     colors: ['#1a2a1a', '#0f1a0f'],
@@ -736,6 +754,8 @@ export const scene5Lunch = {
 export const scene6Collapse = {
   id: 'prologue_scene6',
   name: '场景六：大崩坏',
+  title: '12:30',
+  subtitle: '世界崩坏',
   background: {
     type: 'gradient',
     colors: ['#4a0a0a', '#2a0505'],
@@ -880,6 +900,7 @@ export const scene6Collapse = {
 export const scene7Ending = {
   id: 'prologue_scene7',
   name: '场景七：结尾',
+  title: '天行无常',
   background: {
     type: 'gradient',
     colors: ['#0a0a0a', '#000000'],
@@ -1094,3 +1115,13 @@ export const getNextScene = (currentIndex: number) => {
 export const getSceneIndex = (sceneId: string) => {
   return ALL_PROLOGUE_SCENES.findIndex((scene) => scene.id === sceneId)
 }
+
+export const scenes = [
+  scene1Awakening,
+  scene2Commute,
+  scene3Handover,
+  scene4Entropy,
+  scene5Lunch,
+  scene6Collapse,
+  scene7Ending,
+]
