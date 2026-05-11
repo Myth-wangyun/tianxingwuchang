@@ -43,6 +43,7 @@ export interface Interaction {
   choices?: Choice[];
   onComplete?: string;
   resultDialogue?: Dialogue[];
+  effects?: VisualEffect[];
 }
 
 export interface Choice {
@@ -51,6 +52,7 @@ export interface Choice {
   icon?: string;
   next: string;
   resultDialogue?: Dialogue[];
+  effects?: VisualEffect[];
 }
 
 export interface VisualEffect {

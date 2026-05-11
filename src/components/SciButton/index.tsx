@@ -1,238 +1,240 @@
-/**
- * 科幻风格按钮组件
- * 提供多种科幻风格的交互按钮
- */
-import { useState } from 'react';
-import { Text, View } from '@tarojs/components';
-import { 
-  BellOff, Flame, Hand, Footprints, Eye, ArrowRight, Smartphone, 
-  MessageCircle, ClipboardList, Stethoscope, Coffee, Utensils, 
-  Brain, Play, ChevronRight, Bell, Ghost, Radio, Wifi, WifiOff, 
-  Clock, Scan, Zap, Heart, Thermometer, Activity, UserX, CircleAlert
-} from 'lucide-react-taro';
-import './index.css';
+import { useEffect, useState } from 'react'
+import { View, Text } from '@tarojs/components'
+import {
+  ChevronRight,
+  Loader,
+  Power,
+  Triangle,
+  PowerOff,
+  Sparkles,
+  Zap,
+  Octagon
+} from 'lucide-react-taro'
+import './index.css'
 
 // 图标映射
-const iconMap: Record<string, React.ComponentType<any>> = {
-  'bell-off': BellOff,
-  'flame': Flame,
-  'hand': Hand,
-  'footprints': Footprints,
-  'eye': Eye,
-  'arrow-right': ArrowRight,
-  'smartphone': Smartphone,
-  'message-circle': MessageCircle,
-  'clipboard-list': ClipboardList,
-  'stethoscope': Stethoscope,
-  'coffee': Coffee,
-  'utensils': Utensils,
-  'brain': Brain,
-  'play': Play,
-  'chevron-right': ChevronRight,
-  'bell': Bell,
-  'ghost': Ghost,
-  'radio': Radio,
-  'wifi': Wifi,
-  'wifi-off': WifiOff,
-  'clock': Clock,
-  'scan': Scan,
-  'zap': Zap,
-  'heart': Heart,
-  'thermometer': Thermometer,
-  'activity': Activity,
-  'user-x': UserX,
-  'alert-triangle': CircleAlert,
-};
-
-interface SciButtonProps {
-  label: string;
-  icon?: string;
-  onClick?: (e?: any) => void;
-  disabled?: boolean;
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'glow';
-  size?: 'small' | 'medium' | 'large';
-  loading?: boolean;
-  showProgress?: boolean;
-  progressDuration?: number;
-  countTarget?: number;
-  countCurrent?: number;
-  className?: string;
+const iconMap: Record<string, any> = {
+  chevron_right: ChevronRight,
+  loader: Loader,
+  power: Power,
+  triangle: Triangle,
+  power_off: PowerOff,
+  sparkles: Sparkles,
+  zap: Zap,
+  octagon: Octagon,
 }
 
-export const SciButton: React.FC<SciButtonProps> = ({
-  label,
-  icon,
-  onClick,
-  disabled = false,
+interface SciButtonProps {
+  children?: React.ReactNode
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'glow' | 'terminal'
+  size?: 'small' | 'medium' | 'large'
+  icon?: React.ReactNode
+  iconPosition?: 'left' | 'right'
+  loading?: boolean
+  disabled?: boolean
+  progress?: number
+  onClick?: (e?: any) => void
+  className?: string
+  style?: React.CSSProperties
+}
+
+const SciButton: React.FC<SciButtonProps> = ({
+  children,
   variant = 'primary',
   size = 'medium',
+  icon,
+  iconPosition = 'right',
   loading = false,
-  showProgress = false,
-  progressDuration = 0,
-  countTarget = 0,
-  countCurrent = 0,
+  disabled = false,
+  progress,
+  onClick,
   className = '',
+  style = {}
 }) => {
-  const [isHolding, setIsHolding] = useState(false);
-  const [holdProgress, setHoldProgress] = useState(0);
+  const [glitchActive, setGlitchActive] = useState(false)
+  const [scanlineOffset, setScanlineOffset] = useState(0)
 
-  const IconComponent = icon ? iconMap[icon] : null;
-
-  // 长按处理
-  const handleTouchStart = () => {
-    if (progressDuration > 0) {
-      setIsHolding(true);
-      const startTime = Date.now();
+  useEffect(() => {
+    if (variant === "glow" || variant === "danger") {
       const interval = setInterval(() => {
-        const elapsed = Date.now() - startTime;
-        const progress = Math.min(elapsed / progressDuration, 1);
-        setHoldProgress(progress);
-        if (progress >= 1) {
-          clearInterval(interval);
-          setIsHolding(false);
-          onClick?.();
-        }
-      }, 16);
+        setScanlineOffset(prev => (prev + 1) % 20)
+      }, 100)
+      return () => clearInterval(interval)
     }
-  };
+  }, [variant])
 
-  const handleTouchEnd = () => {
-    if (isHolding) {
-      setIsHolding(false);
-      setHoldProgress(0);
-    }
-  };
+  const handleClick = (e: any) => {
+    if (disabled || loading) return
+    setGlitchActive(true)
+    setTimeout(() => setGlitchActive(false), 150)
+    onClick?.(e)
+  }
 
-  // 点击处理
-  const handleClick = () => {
-    if (!disabled && !loading && !isHolding && progressDuration === 0) {
-      onClick?.();
-    }
-  };
+  const IconComponent = typeof icon === "string" ? iconMap[icon] : null
+  const sizeClass = "sci-btn-" + size
 
-  // 计算按钮样式
-  const buttonClass = [
-    'sci-button',
-    `sci-button--${variant}`,
-    `sci-button--${size}`,
-    disabled ? 'sci-button--disabled' : '',
-    loading ? 'sci-button--loading' : '',
-    isHolding ? 'sci-button--holding' : '',
-    className,
-  ].filter(Boolean).join(' ');
+  const renderProgressRing = () => {
+    if (progress === undefined) return null
+    const radius = size === "large" ? 28 : size === "medium" ? 22 : 16
+    const circumference = 2 * Math.PI * radius
+    const strokeDashoffset = circumference * (1 - progress / 100)
 
-  const iconSize = size === 'small' ? 16 : size === 'large' ? 28 : 22;
+    return (
+      <View className="sci-btn-progress-ring">
+        <svg width={radius * 2 + 8} height={radius * 2 + 8} viewBox={"0 0 " + (radius * 2 + 8) + " " + (radius * 2 + 8)}>
+          <circle
+            cx={radius + 4}
+            cy={radius + 4}
+            r={radius}
+            fill="none"
+            stroke="rgba(0, 255, 136, 0.2)"
+            strokeWidth="2"
+          />
+          <circle
+            cx={radius + 4}
+            cy={radius + 4}
+            r={radius}
+            fill="none"
+            stroke="#00ff88"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={strokeDashoffset}
+            transform={"rotate(-90 " + (radius + 4) + " " + (radius + 4) + ")"}
+            style={{ filter: "drop-shadow(0 0 4px #00ff88)" }}
+          />
+        </svg>
+      </View>
+    )
+  }
+
+  const renderScanlines = () => {
+    if (variant !== "glow" && variant !== "danger") return null
+    return (
+      <View className="sci-btn-scanlines">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <View
+            key={i}
+            className="sci-btn-scanline"
+            style={{
+              top: (scanlineOffset + i * 3) % 24 + "px",
+              opacity: 0.3 + Math.random() * 0.3
+            }}
+          />
+        ))}
+      </View>
+    )
+  }
+
+  const renderGlitchLayers = () => {
+    if (!glitchActive) return null
+    return (
+      <>
+        <View className="sci-btn-glitch-r" />
+        <View className="sci-btn-glitch-b" />
+      </>
+    )
+  }
 
   return (
     <View
-      className={buttonClass}
+      className={
+        "sci-btn " + sizeClass + " sci-btn-" + variant +
+        (disabled ? " sci-btn-disabled" : "") +
+        (loading ? " sci-btn-loading" : "") +
+        (glitchActive ? " sci-btn-glitch-active" : "") +
+        " " + className
+      }
       onClick={handleClick}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
+      style={style}
     >
-      {/* 外圈装饰 */}
-      <View className="sci-button__ring" />
-      <View className="sci-button__ring sci-button__ring--2" />
-
-      {/* 进度环（长按时显示） */}
-      {showProgress && progressDuration > 0 && (
-        <View className="sci-button__progress-ring">
-          <View
-            className="sci-button__progress-fill"
-            style={{ transform: `rotate(${holdProgress * 360}deg)` }}
-          />
-        </View>
-      )}
-
-      {/* 按钮内容 */}
-      <View className="sci-button__content">
-        {IconComponent && (
-          <View className="sci-button__icon-wrapper">
-            <IconComponent size={iconSize} color="#00b4ff" />
+      {renderScanlines()}
+      {renderGlitchLayers()}
+      {renderProgressRing()}
+      <View className="sci-btn-content">
+        {IconComponent && iconPosition === "left" && !loading && (
+          <View className="sci-btn-icon-left">
+            <IconComponent size={size === "large" ? 20 : size === "medium" ? 16 : 12} />
           </View>
         )}
-        <Text className="sci-button__label">{label}</Text>
-
-        {/* 计数显示 */}
-        {countTarget > 0 && (
-          <View className="sci-button__count">
-            <Text className="sci-button__count-text">{countCurrent}/{countTarget}</Text>
+        {loading && (
+          <View className="sci-btn-icon-left">
+            <Loader size={size === "large" ? 20 : size === "medium" ? 16 : 12} color="#00ff88" className="sci-btn-spinner" />
           </View>
         )}
-
-        {/* 箭头图标 */}
-        {!IconComponent && variant !== 'ghost' && (
-          <View className="sci-button__arrow">
-            <ChevronRight size={16} color="rgba(0, 180, 255, 0.6)" />
+        {children && (
+          <Text className="sci-btn-text">{children}</Text>
+        )}
+        {IconComponent && iconPosition === "right" && !loading && (
+          <View className="sci-btn-icon-right">
+            <IconComponent size={size === "large" ? 20 : size === "medium" ? 16 : 12} />
           </View>
         )}
       </View>
-
-      {/* 发光效果 */}
-      <View className="sci-button__glow" />
+      {variant === "glow" && <View className="sci-btn-glow-border" />}
     </View>
-  );
-};
+  )
+}
 
-// 选择按钮组
 interface SciChoiceButtonProps {
-  label: string;
-  icon?: string;
-  onClick?: (e?: any) => void;
-  selected?: boolean;
-  disabled?: boolean;
+  children?: React.ReactNode
+  selected?: boolean
+  onClick?: (e?: any) => void
+  disabled?: boolean
+  icon?: React.ReactNode
 }
 
 export const SciChoiceButton: React.FC<SciChoiceButtonProps> = ({
-  label,
-  icon,
-  onClick,
+  children,
   selected = false,
+  onClick,
   disabled = false,
+  icon
 }) => {
-  const IconComponent = icon ? iconMap[icon] : null;
+  const IconComponent = typeof icon === "string" ? iconMap[icon] : null
 
   return (
     <View
-      className={`sci-choice-button ${selected ? 'sci-choice-button--selected' : ''} ${disabled ? 'sci-choice-button--disabled' : ''}`}
-      onClick={onClick}
+      className={
+        "sci-choice-btn" +
+        (selected ? " sci-choice-btn-selected" : "") +
+        (disabled ? " sci-choice-btn-disabled" : "")
+      }
+      onClick={(e) => {
+        if (!disabled) {
+          e?.stopPropagation?.()
+          onClick?.(e)
+        }
+      }}
     >
-      <View className="sci-choice-button__border" />
-      <View className="sci-choice-button__content">
-        {IconComponent && (
-          <View className="sci-choice-button__icon">
-            <IconComponent size={18} color="#64b4ff" />
-          </View>
-        )}
-        <Text className="sci-choice-button__label">{label}</Text>
-      </View>
-      {selected && <View className="sci-choice-button__indicator" />}
+      {(IconComponent || typeof icon !== "string") && (
+        <View className="sci-choice-icon">
+          {IconComponent ? <IconComponent size={16} /> : icon}
+        </View>
+      )}
+      <Text className="sci-choice-text">{children}</Text>
+      {selected && <View className="sci-choice-indicator" />}
     </View>
-  );
-};
-
-// 状态指示器按钮
-interface SciStateButtonProps {
-  label: string;
-  state: 'normal' | 'warning' | 'danger' | 'success';
-  onClick?: () => void;
+  )
 }
 
-export const SciStateButton: React.FC<SciStateButtonProps> = ({
-  label,
-  state,
-  onClick,
+interface TerminalTextProps {
+  children: React.ReactNode
+  className?: string
+  blinking?: boolean
+}
+
+export const TerminalText: React.FC<TerminalTextProps> = ({
+  children,
+  className = "",
+  blinking = false
 }) => {
   return (
-    <View
-      className={`sci-state-button sci-state-button--${state}`}
-      onClick={onClick}
-    >
-      <View className="sci-state-button__dot" />
-      <Text className="sci-state-button__label">{label}</Text>
+    <View className={"terminal-text " + (blinking ? "terminal-blink" : "") + " " + className}>
+      <Text className="terminal-text-content">{children}</Text>
+      {blinking && <View className="terminal-cursor" />}
     </View>
-  );
-};
+  )
+}
 
-export default SciButton;
+export default SciButton

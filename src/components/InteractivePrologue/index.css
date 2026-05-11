@@ -1,16 +1,23 @@
-/* 交互式序章样式 */
+/* ========================================
+   像素 + CRT故障美学 序章样式
+   Pixel + CRT Glitch Aesthetics
+   ======================================== */
 
-/* ==================== 基础布局 ==================== */
+/* 基础布局 */
 .interactive-prologue {
   position: relative;
   width: 100%;
-  height: 100vh;
+  min-height: 100vh;
   overflow: hidden;
-  background: #0a0a0f;
+  /* 像素风：固定背景 */
+  background: #0a0c10;
+  font-family: 'Courier New', monospace;
 }
 
-/* ==================== 场景背景 ==================== */
-.scene-background {
+/* ========================================
+   场景背景
+   ======================================== */
+.prologue-background {
   position: absolute;
   top: 0;
   left: 0;
@@ -19,12 +26,16 @@
   z-index: 0;
 }
 
-.scene-background__image {
+.prologue-bg-image {
   width: 100%;
   height: 100%;
+  /* 像素风：保持像素清晰 */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
-.scene-background__overlay {
+/* 冷灰叠加层 - 像素世界的基础色调 */
+.prologue-bg-overlay {
   position: absolute;
   top: 0;
   left: 0;
@@ -32,350 +43,378 @@
   bottom: 0;
   background: linear-gradient(
     180deg,
-    rgba(10, 10, 20, 0.3) 0%,
-    rgba(10, 10, 20, 0.5) 30%,
-    rgba(10, 10, 20, 0.85) 70%,
-    rgba(10, 10, 20, 0.95) 100%
+    rgba(10, 12, 16, 0.3) 0%,
+    rgba(20, 30, 40, 0.5) 30%,
+    rgba(15, 20, 30, 0.7) 70%,
+    rgba(10, 12, 16, 0.9) 100%
+  );
+  /* 像素风冷灰蓝调 */
+  background: linear-gradient(
+    180deg,
+    rgba(15, 25, 35, 0.4) 0%,
+    rgba(25, 35, 50, 0.5) 50%,
+    rgba(10, 15, 25, 0.85) 100%
   );
 }
 
-/* ==================== 视觉效果层 ==================== */
-.visual-effects-layer {
+/* ========================================
+   CRT扫描线效果（始终存在）
+   ======================================== */
+.crt-scanlines {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 10;
   pointer-events: none;
-}
-
-/* ==================== 视觉效果 ==================== */
-
-/* 霜冻效果 */
-.vfx-frost {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 0%,
-    rgba(150, 200, 255, 0.1) 30%,
-    rgba(150, 200, 255, 0.2) 60%,
-    rgba(150, 200, 255, 0.4) 100%
-  );
-  animation: frost-spread 2s ease-out forwards;
-}
-
-@keyframes frost-spread {
-  0% {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-}
-
-/* 故障效果 */
-.vfx-glitch {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent 0px,
-    rgba(0, 255, 255, 0.03) 1px,
-    transparent 2px
-  );
-  animation: glitch-flash 0.3s steps(2) forwards;
-}
-
-@keyframes glitch-flash {
-  0%, 100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-    transform: translateX(-5px);
-  }
-  75% {
-    transform: translateX(5px);
-  }
-}
-
-/* 震动效果 */
-.vfx-shake {
-  animation: shake 0.2s ease-in-out;
-}
-
-@keyframes shake {
-  0%, 100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-10px);
-  }
-  75% {
-    transform: translateX(10px);
-  }
-}
-
-/* 扫描线效果 */
-.vfx-scanline {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(0, 255, 136, 0.1) 50%,
-    transparent 100%
-  );
-  background-size: 100% 4px;
-  animation: scanline-move 0.5s linear forwards;
-}
-
-@keyframes scanline-move {
-  0% {
-    transform: translateY(-100%);
-    opacity: 0;
-  }
-  50% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh);
-    opacity: 0;
-  }
-}
-
-/* 双重视野效果 */
-.vfx-double_vision {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
-
-.vfx-double-vision-content {
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-}
-
-.vfx-text {
-  font-size: 48px;
-  font-weight: bold;
-  font-family: 'Courier New', monospace;
-  color: #ff3366;
-  text-shadow: 0 0 20px rgba(255, 51, 102, 0.8);
-}
-
-.vfx-text-1 {
-  position: relative;
-  z-index: 1;
-}
-
-.vfx-text-2 {
-  position: absolute;
-  top: 0;
-  left: 4px;
-  z-index: 0;
-  color: #00ffff;
-  opacity: 0.5;
-  animation: double-offset 1s ease-in-out infinite;
-}
-
-@keyframes double-offset {
-  0%, 100% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(3px, -3px);
-  }
-}
-
-/* 定帧效果 */
-.vfx-freeze_frame {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(255, 255, 255, 0.1);
-  animation: freeze-flash 1s ease-out forwards;
-}
-
-@keyframes freeze-flash {
-  0% {
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-/* 灰色雾霾效果 */
-.vfx-gray_haze {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: radial-gradient(
-    ellipse at center,
-    transparent 0%,
-    rgba(100, 100, 120, 0.3) 100%
-  );
-  animation: haze-fade 2s ease-out forwards;
-}
-
-@keyframes haze-fade {
-  0% {
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0.5;
-  }
-}
-
-/* 能量流动效果 */
-.vfx-energy_flow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  z-index: 100;
   overflow: hidden;
 }
 
-.vfx-energy-particles {
+.crt-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(0, 255, 136, 0.08);
+  /* 像素风：锐利线条 */
+  box-shadow: 0 0 1px rgba(0, 255, 136, 0.15);
+}
+
+/* ========================================
+   RGB故障层
+   ======================================== */
+.rgb-shift-layer {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
+  pointer-events: none;
+  z-index: 99;
+  mix-blend-mode: screen;
 }
 
-.vfx-particle {
+.rgb-r {
+  background: rgba(255, 0, 0, 0.15);
+}
+
+.rgb-b {
+  background: rgba(0, 0, 255, 0.15);
+}
+
+/* ========================================
+   撕裂效果层
+   ======================================== */
+.tear-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 98;
+  /* 可以添加撕裂的视觉元素 */
+}
+
+/* ========================================
+   霜冻效果
+   ======================================== */
+.frost-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 50;
+  overflow: hidden;
+}
+
+.frost-crystal {
+  position: absolute;
+  background: linear-gradient(
+    45deg,
+    rgba(200, 230, 255, 0.3) 0%,
+    rgba(150, 200, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.4) 100%
+  );
+  border-radius: 0;
+  /* 像素风冰晶 */
+  clip-path: polygon(
+    50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%,
+    50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%
+  );
+}
+
+.frost-1 {
+  width: 120px;
+  height: 120px;
+  top: 10%;
+  left: 5%;
+  opacity: 0.6;
+  animation: frost-grow 3s ease-in-out infinite;
+}
+
+.frost-2 {
+  width: 80px;
+  height: 80px;
+  top: 20%;
+  right: 10%;
+  opacity: 0.5;
+  animation: frost-grow 4s ease-in-out infinite 0.5s;
+}
+
+.frost-3 {
+  width: 100px;
+  height: 100px;
+  bottom: 30%;
+  left: 15%;
+  opacity: 0.4;
+  animation: frost-grow 5s ease-in-out infinite 1s;
+}
+
+.frost-4 {
+  width: 60px;
+  height: 60px;
+  bottom: 20%;
+  right: 20%;
+  opacity: 0.7;
+  animation: frost-grow 3.5s ease-in-out infinite 0.3s;
+}
+
+@keyframes frost-grow {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.1); opacity: 0.7; }
+}
+
+/* ========================================
+   能量触碰效果
+   ======================================== */
+.energy-particles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.energy-particle {
   position: absolute;
   width: 4px;
   height: 4px;
   background: #00ff88;
-  border-radius: 50%;
-  box-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88;
-  animation: particle-flow 2s ease-out forwards;
-  animation-delay: calc(var(--i) * 0.1s);
-  left: calc(30% + (var(--i) * 5%));
-  top: calc(40% + (var(--i) * 3%));
+  box-shadow: 0 0 6px #00ff88, 0 0 12px #00ff88;
+  /* 像素风方块 */
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
 }
 
-@keyframes particle-flow {
+.particle-0 { transform: translate(0, -40px); animation: energy-burst 0.8s ease-out infinite; }
+.particle-1 { transform: translate(28px, -28px); animation: energy-burst 0.8s ease-out 0.07s infinite; }
+.particle-2 { transform: translate(40px, 0); animation: energy-burst 0.8s ease-out 0.14s infinite; }
+.particle-3 { transform: translate(28px, 28px); animation: energy-burst 0.8s ease-out 0.21s infinite; }
+.particle-4 { transform: translate(0, 40px); animation: energy-burst 0.8s ease-out 0.28s infinite; }
+.particle-5 { transform: translate(-28px, 28px); animation: energy-burst 0.8s ease-out 0.35s infinite; }
+.particle-6 { transform: translate(-40px, 0); animation: energy-burst 0.8s ease-out 0.42s infinite; }
+.particle-7 { transform: translate(-28px, -28px); animation: energy-burst 0.8s ease-out 0.49s infinite; }
+.particle-8 { transform: translate(0, -60px); animation: energy-burst 1s ease-out infinite; }
+.particle-9 { transform: translate(42px, -42px); animation: energy-burst 1s ease-out 0.1s infinite; }
+.particle-10 { transform: translate(60px, 0); animation: energy-burst 1s ease-out 0.2s infinite; }
+.particle-11 { transform: translate(42px, 42px); animation: energy-burst 1s ease-out 0.3s infinite; }
+
+@keyframes energy-burst {
   0% {
-    opacity: 0;
-    transform: translate(0, 0) scale(1);
-  }
-  30% {
     opacity: 1;
+    transform: translate(var(--tx, 0), var(--ty, -40px)) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(calc(var(--i) * 10px - 50px), calc(var(--i) * -20px + 100px)) scale(0);
+    transform: translate(var(--tx, 0), var(--ty, -80px)) scale(0);
   }
 }
 
-/* ==================== 内容层 ==================== */
+/* ========================================
+   内容区域
+   ======================================== */
 .prologue-content {
   position: relative;
-  z-index: 5;
+  z-index: 10;
+  padding: 16px;
+  padding-bottom: 120px;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  height: 100%;
-  padding-top: env(safe-area-inset-top);
+  gap: 16px;
 }
 
-/* ==================== 时间地点栏 ==================== */
-.time-location-bar {
+/* ========================================
+   场景头部
+   ======================================== */
+.prologue-scene-header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 16px;
-  background: linear-gradient(180deg, rgba(0, 20, 40, 0.9), transparent);
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  background: rgba(10, 15, 20, 0.8);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  /* 像素风边框 */
+  box-shadow:
+    inset 0 0 20px rgba(0, 0, 0, 0.5),
+    0 0 10px rgba(0, 255, 136, 0.1);
 }
 
-.time-location-bar__time {
-  background: rgba(0, 180, 255, 0.2);
-  border: 1px solid rgba(0, 180, 255, 0.4);
-  border-radius: 20px;
-  padding: 4px 16px;
+.scene-time-badge {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 4px 12px;
+  background: rgba(0, 255, 136, 0.2);
+  border: 1px solid #00ff88;
 }
 
-.time-location-bar__time-text {
-  color: #00d4ff;
-  font-size: 14px;
-  font-weight: 600;
+.scene-time {
   font-family: 'Courier New', monospace;
-}
-
-.time-location-bar__location {
-  max-width: 60%;
-  text-align: right;
-}
-
-.time-location-bar__location-text {
-  color: rgba(200, 220, 240, 0.8);
   font-size: 12px;
+  color: #00ff88;
+  letter-spacing: 2px;
+  text-shadow: 0 0 8px rgba(0, 255, 136, 0.5);
 }
 
-/* ==================== 场景描述 ==================== */
-.scene-description {
-  padding: 0 16px 12px;
+.scene-title {
+  font-family: 'Courier New', monospace;
+  font-size: 18px;
+  font-weight: bold;
+  color: #e0e5ec;
+  letter-spacing: 3px;
+  text-transform: uppercase;
 }
 
-.scene-description__text {
-  color: rgba(180, 200, 220, 0.7);
+.scene-location {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: #6b7280;
+  letter-spacing: 1px;
+}
+
+/* ========================================
+   场景描述
+   ======================================== */
+.prologue-description {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(15, 20, 30, 0.7);
+  border-left: 3px solid rgba(0, 255, 136, 0.4);
+}
+
+.description-line {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  color: #9ca3af;
+  line-height: 1.8;
+  letter-spacing: 0.5px;
+}
+
+/* ========================================
+   对话框
+   ======================================== */
+.prologue-dialogue {
+  margin-top: auto;
+}
+
+.dialogue-box {
+  padding: 16px 20px;
+  background: rgba(10, 15, 20, 0.9);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.6),
+    0 0 15px rgba(0, 255, 136, 0.1);
+}
+
+.dialogue-speaker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+  color: #00ff88;
+}
+
+.speaker-name {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: bold;
+  color: #00ff88;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(0, 255, 136, 0.5);
+}
+
+.dialogue-text {
+  font-family: 'Courier New', monospace;
   font-size: 14px;
-  line-height: 1.6;
-  font-style: italic;
+  color: #c9d1d9;
+  line-height: 1.8;
+  letter-spacing: 0.5px;
 }
 
-/* ==================== 对话区域 ==================== */
-.dialogue-area {
-  flex: 1;
-  padding: 0 16px;
-  max-height: calc(100vh - 200px);
+/* 终端风格对话框 */
+.terminal-dimension {
+  background: #000;
+  border: 1px solid #00ff88;
+  padding: 12px 16px;
+  margin-top: 8px;
 }
 
-/* ==================== 对话气泡 ==================== */
-.dialogue-bubble {
-  margin-bottom: 16px;
-  animation: bubble-appear 0.3s ease-out;
+/* ========================================
+   交互区域
+   ======================================== */
+.prologue-interaction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0;
 }
 
-@keyframes bubble-appear {
+.choice-placeholder {
+  padding: 16px 24px;
+  background: rgba(0, 255, 136, 0.05);
+  border: 1px dashed rgba(0, 255, 136, 0.3);
+}
+
+.choice-hint {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: rgba(0, 255, 136, 0.6);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  animation: hint-blink 2s ease-in-out infinite;
+}
+
+@keyframes hint-blink {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+/* ========================================
+   选择选项
+   ======================================== */
+.prologue-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 0;
+  animation: choices-appear 0.3s ease-out;
+}
+
+@keyframes choices-appear {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -383,246 +422,193 @@
   }
 }
 
-.dialogue-bubble__speaker {
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 4px;
-  padding-left: 4px;
+/* ========================================
+   手机弹窗
+   ======================================== */
+.phone-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  max-width: 320px;
+  background: #0d1117;
+  border: 2px solid #00ff88;
+  box-shadow:
+    0 0 30px rgba(0, 255, 136, 0.3),
+    inset 0 0 40px rgba(0, 0, 0, 0.8);
+  z-index: 200;
+  /* 像素风边框 */
+  clip-path: polygon(
+    0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px)
+  );
 }
 
-.dialogue-bubble__speaker-text {
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.dialogue-bubble__content {
-  background: rgba(20, 30, 50, 0.85);
-  border: 1px solid rgba(100, 150, 200, 0.3);
-  border-radius: 12px;
+.phone-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   padding: 12px 16px;
-  position: relative;
+  background: rgba(0, 255, 136, 0.1);
+  border-bottom: 1px solid rgba(0, 255, 136, 0.3);
 }
 
-.dialogue-bubble__content::before {
-  content: '';
-  position: absolute;
-  top: -6px;
-  left: 20px;
-  width: 12px;
-  height: 12px;
-  background: rgba(20, 30, 50, 0.85);
-  border-left: 1px solid rgba(100, 150, 200, 0.3);
-  border-top: 1px solid rgba(100, 150, 200, 0.3);
-  transform: rotate(45deg);
-}
-
-.dialogue-bubble--narration .dialogue-bubble__content {
-  background: rgba(30, 30, 50, 0.7);
-  border-color: rgba(150, 150, 180, 0.2);
-  border-radius: 8px;
-}
-
-.dialogue-bubble--narration .dialogue-bubble__content::before {
-  display: none;
-}
-
-.dialogue-bubble--system .dialogue-bubble__content {
-  background: linear-gradient(135deg, rgba(0, 60, 100, 0.9), rgba(0, 40, 80, 0.95));
-  border-color: rgba(0, 180, 255, 0.5);
-  text-align: center;
-  padding: 16px 20px;
-}
-
-.dialogue-bubble__text {
-  color: #e0f0ff;
-  font-size: 15px;
-  line-height: 1.6;
-}
-
-.dialogue-bubble__text--system {
+.phone-title {
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  font-weight: bold;
   color: #00ff88;
-  font-weight: 600;
-  font-size: 16px;
-  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
-.dialogue-bubble__system-indicator {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 8px;
-  height: 8px;
-  background: #00ff88;
-  border-radius: 50%;
-  animation: indicator-pulse 1s ease-in-out infinite;
-}
-
-/* ==================== 交互容器 ==================== */
-.interactions-container {
-  padding: 20px 0;
+.phone-close {
+  width: 24px;
+  height: 24px;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.interaction-tap {
-  display: flex;
-  justify-content: center;
-}
-
-.interaction-count {
-  display: flex;
-  justify-content: center;
-}
-
-/* 长按交互 */
-.interaction-hold {
-  display: flex;
-  justify-content: center;
-  padding: 20px 0;
-}
-
-.interaction-hold__button {
-  position: relative;
-  width: 200px;
-  height: 80px;
-  background: linear-gradient(135deg, rgba(0, 60, 120, 0.9), rgba(0, 30, 80, 0.95));
-  border: 2px solid rgba(0, 180, 255, 0.5);
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  overflow: hidden;
-  transition: all 0.3s;
 }
 
-.interaction-hold__button--active {
-  border-color: rgba(0, 255, 136, 0.8);
-  box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+.phone-close-text {
+  font-size: 20px;
+  color: #6b7280;
+  line-height: 1;
 }
 
-.interaction-hold__progress {
-  position: absolute;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  background: linear-gradient(90deg, rgba(0, 255, 136, 0.2), rgba(0, 255, 136, 0.4));
-  transform-origin: left;
-  transition: transform 0.05s linear;
-}
-
-.interaction-hold__content {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-}
-
-.interaction-hold__label {
-  display: block;
-  color: #e0f4ff;
-  font-size: 16px;
-  font-weight: 500;
-  margin-bottom: 4px;
-}
-
-.interaction-hold__hint {
-  display: block;
-  color: rgba(150, 200, 255, 0.7);
-  font-size: 12px;
-}
-
-/* 选择交互 */
-.interaction-choices {
-  padding: 16px 0;
-}
-
-.interaction-choices__header {
-  margin-bottom: 12px;
-}
-
-.interaction-choices__title {
-  color: rgba(150, 180, 200, 0.8);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-}
-
-.interaction-choices__list {
+.phone-content {
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-/* ==================== 继续提示 ==================== */
-.continue-hint {
-  position: absolute;
-  bottom: 30px;
-  left: 0;
-  right: 0;
+.phone-notification-item {
   display: flex;
-  justify-content: center;
-  animation: hint-bounce 2s ease-in-out infinite;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(20, 25, 35, 0.8);
+  border: 1px solid rgba(0, 255, 136, 0.2);
 }
 
-.continue-hint__text {
-  color: rgba(0, 180, 255, 0.6);
+.notification-icon {
+  color: #00ff88;
+  flex-shrink: 0;
+}
+
+.notification-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notification-title {
+  font-family: 'Courier New', monospace;
   font-size: 12px;
-  padding: 8px 20px;
-  background: rgba(0, 20, 40, 0.6);
-  border-radius: 20px;
-  border: 1px solid rgba(0, 180, 255, 0.2);
+  color: #e0e5ec;
+  font-weight: bold;
 }
 
-@keyframes hint-bounce {
-  0%, 100% {
-    transform: translateY(0);
-    opacity: 0.6;
-  }
-  50% {
-    transform: translateY(-5px);
-    opacity: 1;
-  }
+.notification-desc {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #6b7280;
+  line-height: 1.5;
 }
 
-/* ==================== 底部占位 ==================== */
-.dialogue-area__bottom {
-  height: 100px;
+/* ========================================
+   进度指示
+   ======================================== */
+.prologue-progress {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  padding: 6px 12px;
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(0, 255, 136, 0.3);
 }
 
-/* ==================== 错误状态 ==================== */
-.interactive-prologue__error {
+.progress-text {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  color: rgba(0, 255, 136, 0.6);
+  letter-spacing: 2px;
+}
+
+/* ========================================
+   加载状态
+   ======================================== */
+.prologue-loading {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  min-height: 100vh;
 }
 
-.interactive-prologue__error-text {
-  color: #ff5050;
-  font-size: 16px;
-}
-
-/* ==================== 新闻横幅效果 ==================== */
-.news-ticker {
-  background: linear-gradient(90deg, rgba(255, 50, 50, 0.9), rgba(200, 30, 30, 0.9));
-  padding: 8px 0;
-  overflow: hidden;
-}
-
-.news-ticker__text {
-  color: #ffffff;
+.prologue-loading-text {
+  font-family: 'Courier New', monospace;
   font-size: 14px;
-  white-space: nowrap;
-  animation: ticker-scroll 20s linear infinite;
+  color: #00ff88;
+  letter-spacing: 4px;
+  animation: loading-blink 1s ease-in-out infinite;
 }
 
-@keyframes ticker-scroll {
-  0% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
+@keyframes loading-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ========================================
+   故障效果类
+   ======================================== */
+.effect-glitch {
+  animation: glitch-shake 0.15s ease-in-out;
+}
+
+@keyframes glitch-shake {
+  0%, 100% { transform: translate(0); }
+  20% { transform: translate(-3px, 2px); }
+  40% { transform: translate(3px, -2px); }
+  60% { transform: translate(-2px, -1px); }
+  80% { transform: translate(2px, 1px); }
+}
+
+.effect-shake {
+  animation: screen-shake 0.3s ease-in-out;
+}
+
+@keyframes screen-shake {
+  0%, 100% { transform: translate(0); }
+  10% { transform: translate(-5px, 0); }
+  20% { transform: translate(5px, 0); }
+  30% { transform: translate(-3px, 2px); }
+  40% { transform: translate(3px, -2px); }
+  50% { transform: translate(-2px, 0); }
+  60% { transform: translate(2px, 0); }
+  70% { transform: translate(-1px, 1px); }
+  80% { transform: translate(1px, -1px); }
+  90% { transform: translate(-1px, 0); }
+}
+
+.effect-scanlines {
+  /* 扫描线加强 */
+}
+
+.effect-scanlines .crt-scanline {
+  opacity: 0.5;
+  background: rgba(0, 255, 136, 0.2);
+}
+
+.effect-tear {
+  /* 撕裂效果加强 */
+}
+
+/* ========================================
+   滚动底部留白
+   ======================================== */
+.scroll-bottom-spacer {
+  height: 50px;
 }
