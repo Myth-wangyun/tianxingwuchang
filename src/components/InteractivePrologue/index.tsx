@@ -6,8 +6,12 @@ import { SciButton, SciChoiceButton } from '../SciButton'
 import { ALL_PROLOGUE_SCENES, getSceneById, getNextScene, type Interaction } from '../../data/prologueDialogues'
 import './index.css'
 
-export default function InteractivePrologue() {
-  const [currentSceneId, setCurrentSceneId] = useState('scene1_awakening')
+interface Props {
+  prologueId?: string;
+}
+
+export default function InteractivePrologue({ prologueId }: Props) {
+  const [currentSceneId, setCurrentSceneId] = useState(prologueId || 'prologue_scene1')
   const [currentDialogueIndex, setCurrentDialogueIndex] = useState(0)
   const [displayedText, setDisplayedText] = useState('')
   const [isTyping, setIsTyping] = useState(false)
