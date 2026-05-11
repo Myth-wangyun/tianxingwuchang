@@ -45,67 +45,67 @@ const iconMap: Record<string, React.ComponentType<any>> = {
 };
 
 interface SciButtonProps {
-  label?: string;
+  label: string;
   icon?: string;
   onClick?: (e?: any) => void;
-  onLongPress?: () => void;
   disabled?: boolean;
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'glow';
   size?: 'small' | 'medium' | 'large';
   loading?: boolean;
   showProgress?: boolean;
   progressDuration?: number;
-  progress?: number;
   countTarget?: number;
   countCurrent?: number;
   className?: string;
-  children?: React.ReactNode;
 }
 
 export const SciButton: React.FC<SciButtonProps> = ({
   label,
   icon,
   onClick,
-  onLongPress,
   disabled = false,
   variant = 'primary',
   size = 'medium',
   loading = false,
   showProgress = false,
   progressDuration = 0,
-  progress = 0,
   countTarget = 0,
   countCurrent = 0,
   className = '',
-  children,
 }) => {
-  const [internalProgress, setInternalProgress] = useState(0);
-  const actualProgress = progress > 0 ? progress : internalProgress;
+  const [isHolding, setIsHolding] = useState(false);
+  const [holdProgress, setHoldProgress] = useState(0);
+
+  const IconComponent = icon ? iconMap[icon] : null;
 
   // 长按处理
   const handleTouchStart = () => {
-    if (onLongPress && progressDuration > 0) {
+    if (progressDuration > 0) {
+      setIsHolding(true);
       const startTime = Date.now();
       const interval = setInterval(() => {
         const elapsed = Date.now() - startTime;
-        const prog = Math.min(elapsed / progressDuration, 1);
-        setInternalProgress(prog);
-        if (prog >= 1) {
+        const progress = Math.min(elapsed / progressDuration, 1);
+        setHoldProgress(progress);
+        if (progress >= 1) {
           clearInterval(interval);
-          setInternalProgress(0);
-          onLongPress?.();
+          setIsHolding(false);
+          onClick?.();
         }
       }, 16);
     }
   };
 
   const handleTouchEnd = () => {
-    setInternalProgress(0);
+    if (isHolding) {
+      setIsHolding(false);
+      setHoldProgress(0);
+    }
   };
 
   // 点击处理
   const handleClick = () => {
-    if (!disabled && !loading && internalProgress === 0) {
+    if (!disabled && !loading && !isHolding && progressDuration === 0) {
       onClick?.();
     }
   };
@@ -117,7 +117,7 @@ export const SciButton: React.FC<SciButtonProps> = ({
     `sci-button--${size}`,
     disabled ? 'sci-button--disabled' : '',
     loading ? 'sci-button--loading' : '',
-    internalProgress > 0 ? 'sci-button--holding' : '',
+    isHolding ? 'sci-button--holding' : '',
     className,
   ].filter(Boolean).join(' ');
 
@@ -140,22 +140,19 @@ export const SciButton: React.FC<SciButtonProps> = ({
         <View className="sci-button__progress-ring">
           <View
             className="sci-button__progress-fill"
-            style={{ transform: `rotate(${actualProgress * 360}deg)` }}
+            style={{ transform: `rotate(${holdProgress * 360}deg)` }}
           />
         </View>
       )}
 
       {/* 按钮内容 */}
       <View className="sci-button__content">
-        {icon && iconMap[icon] && (() => {
-          const IconComponent = iconMap[icon];
-          return (
-            <View className="sci-button__icon-wrapper">
-              <IconComponent size={iconSize} color="#00b4ff" />
-            </View>
-          );
-        })()}
-        {children || <Text className="sci-button__label">{label}</Text>}
+        {IconComponent && (
+          <View className="sci-button__icon-wrapper">
+            <IconComponent size={iconSize} color="#00b4ff" />
+          </View>
+        )}
+        <Text className="sci-button__label">{label}</Text>
 
         {/* 计数显示 */}
         {countTarget > 0 && (
@@ -165,7 +162,7 @@ export const SciButton: React.FC<SciButtonProps> = ({
         )}
 
         {/* 箭头图标 */}
-        {!icon && variant !== 'ghost' && (
+        {!IconComponent && variant !== 'ghost' && (
           <View className="sci-button__arrow">
             <ChevronRight size={16} color="rgba(0, 180, 255, 0.6)" />
           </View>
