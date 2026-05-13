@@ -15,6 +15,7 @@ export default function TransitionScene({ onComplete }: Props) {
   const [currentDialogue, setCurrentDialogue] = useState<Dialogue | null>(null)
   const [narrationIndex, setNarrationIndex] = useState(0)
   const [currentNarration, setCurrentNarration] = useState('')
+  const [isComplete, setIsComplete] = useState(false)
 
   const currentPhase = getTransitionPhaseById(currentPhaseId)
 
@@ -96,6 +97,12 @@ export default function TransitionScene({ onComplete }: Props) {
     if (!currentPhase || currentPhase.type !== 'dialogue' || !currentPhase.dialogues) return
 
     const dialogues = currentPhase.dialogues || []
+    
+    // 设置当前对话
+    if (dialogueIndex < dialogues.length) {
+      setCurrentDialogue(dialogues[dialogueIndex])
+    }
+    
     if (dialogueIndex >= dialogues.length) {
       // 对话结束，延迟进入下一阶段
       const timer = setTimeout(() => {
@@ -106,12 +113,13 @@ export default function TransitionScene({ onComplete }: Props) {
       return () => clearTimeout(timer)
     }
 
-    setCurrentDialogue(dialogues[dialogueIndex])
-
     // 自动推进对话（每3秒自动切到下一句）
     const autoAdvanceTimer = setTimeout(() => {
       if (dialogueIndex < dialogues.length - 1) {
         setDialogueIndex(prev => prev + 1)
+      } else {
+        // 最后一个对话显示完后，进入下一阶段
+        setDialogueIndex(dialogues.length) // 触发上面的结束逻辑
       }
     }, 3000)
 
@@ -227,8 +235,18 @@ export default function TransitionScene({ onComplete }: Props) {
         return null
 
       case 'complete':
-        onComplete()
-        return null
+        if (!isComplete) {
+          setIsComplete(true)
+          // 延迟调用，确保状态更新
+          setTimeout(() => {
+            onComplete()
+          }, 100)
+        }
+        return (
+          <View className="transition-complete">
+            <Text className="complete-text">正在进入第一章...</Text>
+          </View>
+        )
 
       default:
         return null
