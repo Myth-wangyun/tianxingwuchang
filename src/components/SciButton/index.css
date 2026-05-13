@@ -1,428 +1,409 @@
-/* ========================================
-   像素 + CRT故障美学 按钮样式
-   Pixel + CRT Glitch Aesthetics
-   ======================================== */
+/* 科幻风格按钮样式 */
 
-/* 基础按钮样式 - 像素风格 */
-.sci-btn {
+/* ==================== 基础按钮 ==================== */
+.sci-button {
   position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Courier New', monospace;
-  font-weight: bold;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  border: 2px solid;
-  cursor: pointer;
-  overflow: hidden;
-  transition: all 0.15s ease;
-  /* 像素风：锐利边缘，不使用圆角 */
-  border-radius: 0;
-  /* 像素网格纹理 */
-  image-rendering: pixelated;
-}
-
-/* 像素风文字 */
-.sci-btn-text {
-  font-family: 'Courier New', monospace;
-  text-shadow: none;
-  font-weight: bold;
-  letter-spacing: 2px;
-}
-
-/* ========================================
-   尺寸变体
-   ======================================== */
-.sci-btn-small {
-  padding: 8px 16px;
-  font-size: 10px;
-  min-height: 32px;
-}
-
-.sci-btn-medium {
   padding: 12px 24px;
-  font-size: 12px;
-  min-height: 44px;
-}
-
-.sci-btn-large {
-  padding: 16px 32px;
-  font-size: 14px;
-  min-height: 56px;
-}
-
-/* ========================================
-   颜色变体 - 冷灰蓝像素风
-   ======================================== */
-
-/* Primary - 终端绿 */
-.sci-btn-primary {
-  background: #0a0f0a;
-  border-color: #00ff88;
-  color: #00ff88;
-  box-shadow:
-    0 0 10px rgba(0, 255, 136, 0.3),
-    inset 0 0 20px rgba(0, 255, 136, 0.1);
-}
-
-.sci-btn-primary:active {
-  background: #00ff88;
-  color: #0a0f0a;
-  box-shadow:
-    0 0 20px rgba(0, 255, 136, 0.6),
-    inset 0 0 30px rgba(0, 255, 136, 0.3);
-}
-
-/* Secondary - 冷灰 */
-.sci-btn-secondary {
-  background: #1a1d24;
-  border-color: #4a5568;
-  color: #8892a0;
-  box-shadow:
-    inset 0 0 15px rgba(0, 0, 0, 0.5);
-}
-
-.sci-btn-secondary:active {
-  background: #2d3748;
-  border-color: #718096;
-  color: #cbd5e0;
-}
-
-/* Danger - 警告红（CRT故障色） */
-.sci-btn-danger {
-  background: #1a0505;
-  border-color: #ff3333;
-  color: #ff3333;
-  box-shadow:
-    0 0 8px rgba(255, 51, 51, 0.4),
-    inset 0 0 15px rgba(255, 51, 51, 0.15);
-  animation: danger-pulse 2s infinite;
-}
-
-@keyframes danger-pulse {
-  0%, 100% { box-shadow: 0 0 8px rgba(255, 51, 51, 0.4), inset 0 0 15px rgba(255, 51, 51, 0.15); }
-  50% { box-shadow: 0 0 15px rgba(255, 51, 51, 0.6), inset 0 0 25px rgba(255, 51, 51, 0.25); }
-}
-
-.sci-btn-danger:active {
-  background: #ff3333;
-  color: #1a0505;
-}
-
-/* Ghost - 透明（保留像素边框） */
-.sci-btn-ghost {
-  background: transparent;
-  border-color: #3a4556;
-  color: #8892a0;
-}
-
-.sci-btn-ghost:active {
-  background: rgba(58, 69, 86, 0.3);
-  border-color: #5a6576;
-  color: #a0aab8;
-}
-
-/* Glow - 辉光（觉醒效果） */
-.sci-btn-glow {
-  background: linear-gradient(135deg, #1a0a05 0%, #0a0505 100%);
-  border-color: #ff6633;
-  color: #ff6633;
-  box-shadow:
-    0 0 15px rgba(255, 102, 51, 0.5),
-    0 0 30px rgba(255, 102, 51, 0.3),
-    inset 0 0 20px rgba(255, 102, 51, 0.2);
-  animation: glow-pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes glow-pulse {
-  0%, 100% {
-    box-shadow:
-      0 0 15px rgba(255, 102, 51, 0.5),
-      0 0 30px rgba(255, 102, 51, 0.3),
-      inset 0 0 20px rgba(255, 102, 51, 0.2);
-  }
-  50% {
-    box-shadow:
-      0 0 25px rgba(255, 102, 51, 0.7),
-      0 0 50px rgba(255, 102, 51, 0.4),
-      inset 0 0 30px rgba(255, 102, 51, 0.3);
-  }
-}
-
-.sci-btn-glow:active {
-  background: linear-gradient(135deg, #ff6633 0%, #ff4411 100%);
-  color: #1a0505;
-}
-
-/* Terminal - 终端风格 */
-.sci-btn-terminal {
-  background: #000000;
-  border-color: #00ff88;
-  color: #00ff88;
-  font-family: 'Courier New', monospace;
-  box-shadow: inset 0 0 10px rgba(0, 255, 136, 0.2);
-}
-
-/* ========================================
-   禁用和加载状态
-   ======================================== */
-.sci-btn-disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  filter: grayscale(0.8);
-}
-
-.sci-btn-loading {
-  cursor: wait;
-}
-
-/* ========================================
-   CRT 故障效果
-   ======================================== */
-
-/* 扫描线效果 */
-.sci-btn-scanlines {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(0, 40, 80, 0.9), rgba(0, 20, 50, 0.95));
+  border: 1px solid rgba(0, 180, 255, 0.4);
   overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 160px;
+  min-height: 48px;
 }
 
-.sci-btn-scanline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: rgba(0, 255, 136, 0.15);
-  /* 像素风：锐利线条 */
-  box-shadow: 0 0 2px rgba(0, 255, 136, 0.3);
-}
-
-/* RGB故障层 */
-.sci-btn-glitch-r,
-.sci-btn-glitch-b {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  opacity: 0;
-}
-
-.sci-btn-glitch-active .sci-btn-glitch-r {
-  opacity: 0.8;
-  background: rgba(255, 0, 0, 0.3);
-  transform: translateX(2px);
-  mix-blend-mode: screen;
-}
-
-.sci-btn-glitch-active .sci-btn-glitch-b {
-  opacity: 0.8;
-  background: rgba(0, 0, 255, 0.3);
-  transform: translateX(-2px);
-  mix-blend-mode: screen;
-}
-
-/* 故障激活时的闪烁 */
-.sci-btn-glitch-active {
-  animation: glitch-flash 0.15s ease;
-}
-
-@keyframes glitch-flash {
-  0%, 100% { filter: brightness(1); }
-  25% { filter: brightness(1.5) hue-rotate(15deg); }
-  50% { filter: brightness(0.8); }
-  75% { filter: brightness(1.3) hue-rotate(-10deg); }
-}
-
-/* 发光边框（glow变体专用） */
-.sci-btn-glow-border {
+/* 外圈装饰 */
+.sci-button__ring {
   position: absolute;
   top: -2px;
   left: -2px;
   right: -2px;
   bottom: -2px;
-  border: 2px solid #ff6633;
-  opacity: 0.5;
-  animation: border-glow 1.5s ease-in-out infinite;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 180, 255, 0.3);
   pointer-events: none;
 }
 
-@keyframes border-glow {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.02); }
+.sci-button__ring--2 {
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: 1px solid rgba(0, 180, 255, 0.1);
+  border-radius: 12px;
 }
 
-/* ========================================
-   按钮内容布局
-   ======================================== */
-.sci-btn-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+/* 悬停效果 */
+.sci-button:hover {
+  border-color: rgba(0, 180, 255, 0.8);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0, 180, 255, 0.3);
+}
+
+/* 按下效果 */
+.sci-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(0, 180, 255, 0.2);
+}
+
+/* 按钮内容 */
+.sci-button__content {
   position: relative;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.sci-btn-icon-left,
-.sci-btn-icon-right {
+.sci-button__icon-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #00b4ff;
 }
 
-/* ========================================
-   进度环
-   ======================================== */
-.sci-btn-progress-ring {
+.sci-button__label {
+  color: #e0f4ff;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 10px rgba(0, 180, 255, 0.5);
+}
+
+.sci-button__arrow {
+  color: rgba(0, 180, 255, 0.6);
+  display: flex;
+  align-items: center;
+}
+
+/* 发光效果 */
+.sci-button__glow {
   position: absolute;
   top: 50%;
   left: 50%;
+  width: 80%;
+  height: 60%;
+  background: radial-gradient(ellipse, rgba(0, 180, 255, 0.3), transparent 70%);
   transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.sci-button:hover .sci-button__glow {
+  opacity: 1;
+}
+
+/* 进度环 */
+.sci-button__progress-ring {
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  border-radius: 11px;
+  border: 2px solid transparent;
+  background: linear-gradient(rgba(0, 40, 80, 0.95), rgba(0, 20, 50, 0.98)) padding-box,
+              conic-gradient(from 0deg, #00b4ff var(--progress, 0deg), transparent var(--progress, 0deg)) border-box;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.sci-button__progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* ==================== 按钮变体 ==================== */
+
+/* 主要按钮 */
+.sci-button--primary {
+  background: linear-gradient(135deg, rgba(0, 60, 120, 0.9), rgba(0, 30, 80, 0.95));
+  border-color: rgba(0, 180, 255, 0.5);
+}
+
+.sci-button--primary .sci-button__label {
+  color: #ffffff;
+  text-shadow: 0 0 15px rgba(0, 180, 255, 0.8);
+}
+
+/* 次要按钮 */
+.sci-button--secondary {
+  background: linear-gradient(135deg, rgba(30, 30, 50, 0.9), rgba(20, 20, 40, 0.95));
+  border-color: rgba(150, 150, 200, 0.4);
+}
+
+.sci-button--secondary:hover {
+  border-color: rgba(150, 150, 200, 0.8);
+  box-shadow: 0 4px 20px rgba(150, 150, 200, 0.2);
+}
+
+.sci-button--secondary .sci-button__icon-wrapper {
+  color: #9696c8;
+}
+
+.sci-button--secondary .sci-button__label {
+  color: #c0c0e0;
+  text-shadow: 0 0 10px rgba(150, 150, 200, 0.3);
+}
+
+/* 危险按钮 */
+.sci-button--danger {
+  background: linear-gradient(135deg, rgba(80, 20, 20, 0.9), rgba(50, 10, 10, 0.95));
+  border-color: rgba(255, 80, 80, 0.5);
+}
+
+.sci-button--danger:hover {
+  border-color: rgba(255, 80, 80, 0.8);
+  box-shadow: 0 4px 20px rgba(255, 80, 80, 0.3);
+}
+
+.sci-button--danger .sci-button__icon-wrapper {
+  color: #ff5050;
+}
+
+.sci-button--danger .sci-button__label {
+  color: #ffe0e0;
+  text-shadow: 0 0 10px rgba(255, 80, 80, 0.5);
+}
+
+/* 幽灵按钮 */
+.sci-button--ghost {
+  background: transparent;
+  border-color: rgba(0, 180, 255, 0.3);
+  min-width: 120px;
+}
+
+.sci-button--ghost:hover {
+  background: rgba(0, 180, 255, 0.1);
+  border-color: rgba(0, 180, 255, 0.6);
+}
+
+.sci-button--ghost .sci-button__label {
+  color: #80d0ff;
+  text-shadow: 0 0 8px rgba(0, 180, 255, 0.4);
+}
+
+/* 发光按钮 */
+.sci-button--glow {
+  background: linear-gradient(135deg, rgba(0, 100, 180, 0.9), rgba(0, 60, 120, 0.95));
+  border-color: rgba(0, 200, 255, 0.6);
+  box-shadow: 0 0 20px rgba(0, 200, 255, 0.3);
+}
+
+.sci-button--glow .sci-button__glow {
+  opacity: 1;
+}
+
+/* ==================== 按钮尺寸 ==================== */
+.sci-button--small {
+  padding: 8px 16px;
+  min-width: 100px;
+  min-height: 36px;
+  border-radius: 6px;
+}
+
+.sci-button--small .sci-button__label {
+  font-size: 13px;
+}
+
+.sci-button--large {
+  padding: 16px 32px;
+  min-width: 200px;
+  min-height: 56px;
+  border-radius: 10px;
+}
+
+.sci-button--large .sci-button__label {
+  font-size: 17px;
+}
+
+/* ==================== 禁用状态 ==================== */
+.sci-button--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
   pointer-events: none;
 }
 
-/* ========================================
-   计数显示
-   ======================================== */
-.sci-btn-count {
+/* ==================== 加载状态 ==================== */
+.sci-button--loading {
+  pointer-events: none;
+}
+
+.sci-button--loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid rgba(0, 180, 255, 0.3);
+  border-top-color: #00b4ff;
+  border-radius: 50%;
+  animation: sci-button-spin 1s linear infinite;
+}
+
+@keyframes sci-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==================== 长按状态 ==================== */
+.sci-button--holding {
+  border-color: rgba(0, 255, 180, 0.8);
+  box-shadow: 0 0 30px rgba(0, 255, 180, 0.5);
+}
+
+/* ==================== 计数显示 ==================== */
+.sci-button__count {
   position: absolute;
   top: -8px;
   right: -8px;
-  background: #00ff88;
-  color: #0a0f0a;
-  padding: 2px 6px;
-  font-size: 10px;
-  font-weight: bold;
-  min-width: 24px;
-  text-align: center;
-  /* 像素风：锐角矩形 */
-  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  background: linear-gradient(135deg, #00b4ff, #0080ff);
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-.sci-btn-count-text {
-  font-family: 'Courier New', monospace;
-  font-size: 10px;
+.sci-button__count-text {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
 }
 
-/* ========================================
-   加载动画
-   ======================================== */
-.sci-btn-spinner {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* ========================================
-   选择按钮 - 科幻风格
-   ======================================== */
-.sci-choice-btn {
+/* ==================== 选择按钮 ==================== */
+.sci-choice-button {
   position: relative;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, rgba(20, 30, 50, 0.9), rgba(15, 25, 45, 0.95));
+  border: 1px solid rgba(100, 150, 200, 0.3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.sci-choice-button__border {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, rgba(100, 180, 255, 0.2), transparent) border-box;
+  pointer-events: none;
+}
+
+.sci-choice-button__content {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px 20px;
-  background: #0d1117;
-  border: 2px solid #2a3441;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  /* 像素风边缘 */
-  clip-path: polygon(
-    0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px,
-    100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px)
-  );
 }
 
-.sci-choice-btn:active {
-  background: #1a2332;
-  border-color: #00ff88;
-}
-
-.sci-choice-btn-selected {
-  background: rgba(0, 255, 136, 0.1);
-  border-color: #00ff88;
-  box-shadow:
-    0 0 10px rgba(0, 255, 136, 0.3),
-    inset 0 0 20px rgba(0, 255, 136, 0.1);
-}
-
-.sci-choice-btn-disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.sci-choice-icon {
+.sci-choice-button__icon {
+  color: #64b4ff;
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: #00ff88;
 }
 
-.sci-choice-text {
-  flex: 1;
-  font-family: 'Courier New', monospace;
+.sci-choice-button__label {
+  color: #c0d8f0;
   font-size: 14px;
-  color: #8892a0;
-  letter-spacing: 1px;
+  letter-spacing: 0.3px;
 }
 
-.sci-choice-btn-selected .sci-choice-text {
-  color: #00ff88;
-}
-
-/* 选择指示器 */
-.sci-choice-indicator {
+.sci-choice-button__indicator {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 8px;
   height: 8px;
   background: #00ff88;
-  /* 像素风方块 */
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  box-shadow: 0 0 8px #00ff88;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #00ff88;
+  animation: indicator-pulse 1.5s ease-in-out infinite;
 }
 
-/* ========================================
-   终端文本样式
-   ======================================== */
-.terminal-text {
+@keyframes indicator-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translateY(-50%) scale(0.8);
+  }
+}
+
+.sci-choice-button:hover {
+  border-color: rgba(100, 180, 255, 0.6);
+  background: linear-gradient(135deg, rgba(30, 45, 70, 0.9), rgba(25, 40, 65, 0.95));
+}
+
+.sci-choice-button--selected {
+  border-color: rgba(0, 255, 136, 0.6);
+  background: linear-gradient(135deg, rgba(0, 60, 40, 0.9), rgba(0, 50, 30, 0.95));
+}
+
+.sci-choice-button--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ==================== 状态按钮 ==================== */
+.sci-state-button {
   display: flex;
   align-items: center;
-  font-family: 'Courier New', monospace;
-  color: #00ff88;
-  background: #000;
-  padding: 8px 12px;
-  border: 1px solid #00ff88;
-  text-shadow: 0 0 8px rgba(0, 255, 136, 0.5);
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(30, 40, 60, 0.8);
+  border: 1px solid rgba(100, 120, 150, 0.3);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
 }
 
-.terminal-text-content {
-  font-family: 'Courier New', monospace;
-  white-space: pre-wrap;
-}
-
-/* 闪烁光标 */
-.terminal-cursor {
+.sci-state-button__dot {
   width: 8px;
-  height: 16px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.sci-state-button__label {
+  color: #a0b0c8;
+  font-size: 12px;
+}
+
+.sci-state-button--normal .sci-state-button__dot {
+  background: #00b4ff;
+  box-shadow: 0 0 8px #00b4ff;
+}
+
+.sci-state-button--warning .sci-state-button__dot {
+  background: #ffaa00;
+  box-shadow: 0 0 8px #ffaa00;
+}
+
+.sci-state-button--danger .sci-state-button__dot {
+  background: #ff5050;
+  box-shadow: 0 0 8px #ff5050;
+}
+
+.sci-state-button--success .sci-state-button__dot {
   background: #00ff88;
-  margin-left: 4px;
-  animation: blink 1s step-end infinite;
-}
-
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.terminal-blink .terminal-cursor {
-  animation: blink 1s step-end infinite;
+  box-shadow: 0 0 8px #00ff88;
 }

@@ -43,7 +43,6 @@ export interface Interaction {
   choices?: Choice[];
   onComplete?: string;
   resultDialogue?: Dialogue[];
-  effects?: VisualEffect[];
 }
 
 export interface Choice {
@@ -52,7 +51,6 @@ export interface Choice {
   icon?: string;
   next: string;
   resultDialogue?: Dialogue[];
-  effects?: VisualEffect[];
 }
 
 export interface VisualEffect {
@@ -208,7 +206,7 @@ const scene2RandomEvent1: Scene = {
       id: 'check_phone',
       label: '掏出自己手机查看',
       icon: 'smartphone',
-      type: 'choice',
+      type: 'tap',
       choices: [
         {
           id: 'normal',
@@ -274,7 +272,7 @@ const scene2CatEvent: Scene = {
       id: 'ask_passerby',
       label: '询问路人',
       icon: 'message-circle',
-      type: 'choice',
+      type: 'tap',
       choices: [
         {
           id: 'ask_about_cat',
@@ -332,7 +330,7 @@ const scene3HospitalStart: Scene = {
       id: 'respond_feel',
       label: '回应',
       icon: 'message-circle',
-      type: 'choice',
+      type: 'tap',
       choices: [
         {
           id: 'maybe',
