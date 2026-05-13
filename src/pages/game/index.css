@@ -1,0 +1,332 @@
+/* 游戏主界面样式 */
+
+.game-page {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #0a0a12 0%, #12121f 50%, #0a0a12 100%);
+  overflow: hidden;
+}
+
+/* 顶部状态栏 */
+.game-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  background: rgba(10, 10, 20, 0.8);
+  border-bottom: 1px solid rgba(100, 200, 255, 0.2);
+  z-index: 100;
+}
+
+.entropy-display,
+.collect-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.entropy-label,
+.collect-label {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.entropy-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #64c8ff;
+  text-shadow: 0 0 10px rgba(100, 200, 255, 0.5);
+}
+
+.collect-value {
+  font-size: 24px;
+  font-weight: 600;
+  color: #64ff9f;
+}
+
+.phase-indicator {
+  background: rgba(100, 200, 255, 0.1);
+  border: 1px solid rgba(100, 200, 255, 0.3);
+  border-radius: 20px;
+  padding: 6px 16px;
+}
+
+.phase-text {
+  font-size: 22px;
+  color: #64c8ff;
+}
+
+/* 进度条 */
+.progress-bar {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: rgba(100, 200, 255, 0.1);
+  z-index: 100;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #64c8ff 0%, #64ff9f 100%);
+  transition: width 0.3s ease;
+}
+
+.progress-text {
+  position: absolute;
+  top: 8px;
+  right: 20px;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 漂浮异常区域 */
+.anomaly-container {
+  position: absolute;
+  top: 64px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* 异常光点 */
+.anomaly {
+  position: absolute;
+  border-radius: 50%;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease;
+}
+
+.anomaly:active {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+.anomaly-core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40%;
+  height: 40%;
+  background: #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.anomaly-glow {
+  position: absolute;
+  top: -20%;
+  left: -20%;
+  width: 140%;
+  height: 140%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: anomalyPulse 2s infinite;
+}
+
+/* 普通异常 */
+.anomaly-normal {
+  background: radial-gradient(circle, rgba(100, 200, 255, 0.8) 0%, rgba(100, 200, 255, 0.2) 100%);
+  box-shadow: 0 0 15px rgba(100, 200, 255, 0.5);
+}
+
+/* 稀有异常 */
+.anomaly-rare {
+  background: radial-gradient(circle, rgba(200, 100, 255, 0.8) 0%, rgba(200, 100, 255, 0.2) 100%);
+  box-shadow: 0 0 25px rgba(200, 100, 255, 0.7);
+}
+
+/* Boss异常 */
+.anomaly-boss {
+  background: radial-gradient(circle, rgba(255, 100, 100, 0.8) 0%, rgba(255, 100, 100, 0.2) 100%);
+  box-shadow: 0 0 40px rgba(255, 100, 100, 0.8);
+  animation: bossGlow 1s infinite alternate;
+}
+
+@keyframes anomalyPulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes bossGlow {
+  0% {
+    box-shadow: 0 0 30px rgba(255, 100, 100, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 50px rgba(255, 100, 100, 1);
+  }
+}
+
+/* 收集提示 */
+.collect-hint {
+  position: absolute;
+  bottom: 100px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  animation: hintFloat 3s infinite;
+}
+
+.hint-text {
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.4);
+  text-shadow: 0 0 10px rgba(100, 200, 255, 0.3);
+}
+
+@keyframes hintFloat {
+  0%, 100% {
+    opacity: 0.4;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateY(-5px);
+  }
+}
+
+/* 旁白弹窗 */
+.narration-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(10, 10, 20, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  z-index: 200;
+}
+
+.narration-box {
+  background: rgba(20, 20, 40, 0.9);
+  border: 1px solid rgba(100, 200, 255, 0.3);
+  border-radius: 16px;
+  padding: 30px;
+  max-width: 600px;
+  text-align: center;
+}
+
+.narration-text {
+  font-size: 28px;
+  color: #fff;
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.narration-hint {
+  display: block;
+  margin-top: 20px;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* 对话弹窗 */
+.dialogue-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(10, 10, 20, 0.85);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 30px;
+  padding-bottom: 60px;
+  z-index: 200;
+}
+
+.dialogue-box {
+  width: 100%;
+  max-width: 600px;
+  background: rgba(20, 20, 40, 0.95);
+  border: 1px solid rgba(100, 200, 255, 0.3);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.dialogue-speaker {
+  margin-bottom: 12px;
+}
+
+.speaker-name {
+  font-size: 26px;
+  font-weight: 600;
+  color: #64c8ff;
+}
+
+.speaker-name.narrator {
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.dialogue-text {
+  font-size: 28px;
+  color: #fff;
+  line-height: 1.6;
+  display: block;
+  margin-bottom: 16px;
+}
+
+.dialogue-hint {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: right;
+}
+
+/* 选择弹窗 */
+.choice-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(10, 10, 20, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  z-index: 200;
+}
+
+.choice-box {
+  width: 100%;
+  max-width: 500px;
+}
+
+.choice-title {
+  display: block;
+  font-size: 32px;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 30px;
+  text-shadow: 0 0 20px rgba(100, 200, 255, 0.5);
+}
+
+.choice-item {
+  margin-bottom: 16px;
+}
+
+.choice-item .sci-button {
+  width: 100%;
+}

@@ -8,7 +8,8 @@
     "pages/anomalies/index",
     "pages/shop/index",
     "pages/fragments/index",
-    "pages/story/index"
+    "pages/story/index",
+    "pages/game/index"
   ],
   "window": {
     "backgroundTextStyle": "light",

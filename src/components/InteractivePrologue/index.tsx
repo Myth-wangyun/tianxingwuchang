@@ -4,7 +4,6 @@
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { View, Text, Image, ScrollView } from '@tarojs/components';
-import Taro from '@tarojs/taro';
 import { 
   getSceneById, 
   SCENE_IMAGE_URLS,
@@ -280,7 +279,11 @@ const ChoiceInteraction: React.FC<{
 };
 
 // 主组件
-const InteractivePrologue: React.FC = () => {
+interface Props {
+  onComplete?: () => void;
+}
+
+const InteractivePrologue: React.FC<Props> = ({ onComplete }) => {
   const [currentSceneId, setCurrentSceneId] = useState<string>('scene1_wakeup');
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [showInteractions, setShowInteractions] = useState(false);
@@ -326,8 +329,10 @@ const InteractivePrologue: React.FC = () => {
   const handleInteractionComplete = useCallback((nextSceneId: string) => {
     const nextScene = getSceneById(nextSceneId);
     if (!nextScene) {
-      // 序章结束，返回主菜单（使用switchTab跳转tabBar页面）
-      Taro.switchTab({ url: '/pages/index/index' });
+      // 序章结束，调用onComplete回调通知父组件
+      if (onComplete) {
+        onComplete();
+      }
       return;
     }
 
@@ -335,7 +340,7 @@ const InteractivePrologue: React.FC = () => {
     setDialogueIndex(0);
     setShowInteractions(false);
     scrollToBottom();
-  }, [scrollToBottom]);
+  }, [scrollToBottom, onComplete]);
 
   // 处理选择
   const handleChoiceSelect = useCallback((choice: Choice) => {

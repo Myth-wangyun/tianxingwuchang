@@ -1,0 +1,286 @@
+/* 过渡场景样式 */
+
+.transition-scene {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  background: #000;
+}
+
+.transition-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%);
+}
+
+.transition-bg.hidden {
+  display: none;
+}
+
+.bg-gradient {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse at center, rgba(30, 30, 60, 0.3) 0%, transparent 70%);
+}
+
+/* 黑屏 */
+.transition-black {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #000;
+}
+
+/* 白屏 */
+.transition-white {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #ffffff 0%, #e8e8e8 100%);
+  animation: whiteFlash 1.5s ease-out forwards;
+}
+
+@keyframes whiteFlash {
+  0% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 标题阶段 */
+.transition-title-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.transition-title-text {
+  font-size: 48px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 8px;
+  text-shadow: 0 0 30px rgba(100, 200, 255, 0.5);
+}
+
+.transition-title-cursor {
+  animation: blink 0.8s infinite;
+  color: #64c8ff;
+}
+
+@keyframes blink {
+  0%, 50% {
+    opacity: 1;
+  }
+  51%, 100% {
+    opacity: 0;
+  }
+}
+
+/* 副标题阶段 */
+.transition-subtitle-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #0a0a0f 0%, #1a1a2e 100%);
+  animation: fadeIn 2s ease-out forwards;
+}
+
+.transition-title-main {
+  font-size: 42px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 6px;
+  text-shadow: 0 0 40px rgba(100, 200, 255, 0.6);
+  margin-bottom: 30px;
+}
+
+.transition-subtitle-text {
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 4px;
+  animation: subtitleFade 2s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes subtitleFade {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 对话框 */
+.dialogue-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  padding: 40px 30px;
+  padding-bottom: 120px;
+  background: linear-gradient(180deg, 
+    rgba(10, 10, 15, 0.7) 0%, 
+    rgba(10, 10, 15, 0.9) 100%
+  );
+}
+
+.dialogue-container {
+  width: 100%;
+  animation: dialogueSlideUp 0.3s ease-out;
+}
+
+@keyframes dialogueSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dialogue-speaker {
+  margin-bottom: 12px;
+}
+
+.speaker-name {
+  font-size: 28px;
+  font-weight: 600;
+  color: #64c8ff;
+  text-shadow: 0 0 10px rgba(100, 200, 255, 0.5);
+}
+
+.speaker-name.narrator {
+  font-size: 24px;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.dialogue-text-box {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(100, 200, 255, 0.3);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+  backdrop-filter: blur(10px);
+}
+
+.dialogue-text {
+  font-size: 30px;
+  color: #fff;
+  line-height: 1.6;
+  letter-spacing: 1px;
+}
+
+.dialogue-hint {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hint-text {
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* 旁白 */
+.narration-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px;
+  background: linear-gradient(180deg, 
+    rgba(10, 10, 15, 0.6) 0%, 
+    rgba(10, 10, 15, 0.8) 50%,
+    rgba(10, 10, 15, 0.9) 100%
+  );
+}
+
+.narration-container {
+  width: 100%;
+  text-align: center;
+}
+
+.narration-text {
+  font-size: 32px;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.8;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.narration-hint {
+  margin-top: 40px;
+  animation: hintPulse 2s infinite;
+}
+
+@keyframes hintPulse {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* 跳过提示 */
+.skip-hint {
+  position: absolute;
+  top: 60px;
+  right: 30px;
+}
+
+.skip-text {
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.3);
+}
