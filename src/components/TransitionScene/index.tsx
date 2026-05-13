@@ -102,11 +102,20 @@ export default function TransitionScene({ onComplete }: Props) {
         setCurrentPhaseId(currentPhase.nextPhase)
         setDialogueIndex(0)
         setCurrentDialogue(null)
-      }, 1500)
+      }, 2000)
       return () => clearTimeout(timer)
     }
 
     setCurrentDialogue(dialogues[dialogueIndex])
+
+    // 自动推进对话（每3秒自动切到下一句）
+    const autoAdvanceTimer = setTimeout(() => {
+      if (dialogueIndex < dialogues.length - 1) {
+        setDialogueIndex(prev => prev + 1)
+      }
+    }, 3000)
+
+    return () => clearTimeout(autoAdvanceTimer)
   }, [dialogueIndex, currentPhase])
 
   // 监听旁白阶段
