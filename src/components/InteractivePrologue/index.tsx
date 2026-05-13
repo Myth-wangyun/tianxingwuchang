@@ -60,7 +60,7 @@ interface ChoiceState {
 }
 
 export default function InteractivePrologue({ sceneId = 'scene1_wakeup', onComplete }: InteractivePrologueProps) {
-  const [currentSceneId] = useState(sceneId)
+  const [currentSceneId, setCurrentSceneId] = useState(sceneId)
   const [currentDialogueIndex, setCurrentDialogueIndex] = useState(0)
   const [currentInteractionIndex, setCurrentInteractionIndex] = useState(0)
   const [displayedText, setDisplayedText] = useState('')
@@ -189,18 +189,24 @@ export default function InteractivePrologue({ sceneId = 'scene1_wakeup', onCompl
     }
     
     if (interaction.onComplete) {
-      // 检查是否是场景ID还是交互ID
       const nextId = interaction.onComplete
+      
+      // 检查是否是特殊跳转
       if (nextId === 'prologue_end') {
         // 序章结束，跳转到结尾过渡页面
         Taro.navigateTo({ url: '/pages/story/index?mode=ending' })
         onComplete?.()
-      } else if (nextId.startsWith('scene')) {
-        // 跳转到新场景
-        setTimeout(() => {
-          Taro.switchTab({ url: '/pages/index/index' })
-        }, 1000)
-        onComplete?.()
+        return
+      }
+      
+      // 检查是否是场景切换
+      const nextScene = getSceneById(nextId)
+      if (nextScene) {
+        // 切换到新场景，重置状态
+        setCurrentSceneId(nextId)
+        setCurrentInteractionIndex(0)
+        setCurrentDialogueIndex(0)
+        setShowChoices({ visible: false })
       } else {
         // 跳转到下一个交互
         setTimeout(() => {
@@ -210,7 +216,7 @@ export default function InteractivePrologue({ sceneId = 'scene1_wakeup', onCompl
         }, 500)
       }
     }
-  }, [currentScene, triggerEffect, onComplete])
+  }, [triggerEffect, onComplete])
   
   // 处理选择
   const handleChoice = useCallback((choice: Choice) => {
@@ -230,16 +236,23 @@ export default function InteractivePrologue({ sceneId = 'scene1_wakeup', onCompl
         // 序章结束，跳转到结尾过渡页面
         Taro.navigateTo({ url: '/pages/story/index?mode=ending' })
         onComplete?.()
-      } else if (choice.next.startsWith('scene')) {
-        Taro.switchTab({ url: '/pages/index/index' })
-        onComplete?.()
+        return
+      }
+      
+      // 检查是否是场景切换
+      const nextScene = getSceneById(choice.next)
+      if (nextScene) {
+        setCurrentSceneId(choice.next)
+        setCurrentInteractionIndex(0)
+        setCurrentDialogueIndex(0)
+        setShowChoices({ visible: false })
       } else {
         setCurrentInteractionIndex(prev => prev + 1)
         setCurrentDialogueIndex(0)
         setShowChoices({ visible: false })
       }
     }, choice.resultDialogue && choice.resultDialogue.length > 0 ? 1500 : 500)
-  }, [currentScene, triggerEffect, onComplete])
+  }, [triggerEffect, onComplete])
   
   // 处理点击交互
   const handleTapInteraction = useCallback((interaction: Interaction) => {
@@ -252,17 +265,26 @@ export default function InteractivePrologue({ sceneId = 'scene1_wakeup', onCompl
     }
     
     setTimeout(() => {
-      if (interaction.onComplete) {
-        if (interaction.onComplete.startsWith('scene')) {
-          Taro.switchTab({ url: '/pages/index/index' })
-          onComplete?.()
-        } else {
-          setCurrentInteractionIndex(prev => prev + 1)
-          setCurrentDialogueIndex(0)
-        }
+      if (!interaction.onComplete) return
+      
+      if (interaction.onComplete === 'prologue_end') {
+        Taro.navigateTo({ url: '/pages/story/index?mode=ending' })
+        onComplete?.()
+        return
+      }
+      
+      // 检查是否是场景切换
+      const nextScene = getSceneById(interaction.onComplete)
+      if (nextScene) {
+        setCurrentSceneId(interaction.onComplete)
+        setCurrentInteractionIndex(0)
+        setCurrentDialogueIndex(0)
+      } else {
+        setCurrentInteractionIndex(prev => prev + 1)
+        setCurrentDialogueIndex(0)
       }
     }, 1000)
-  }, [currentScene, triggerEffect, onComplete])
+  }, [triggerEffect, onComplete])
   
   // 处理长按开始
   const handleHoldStart = useCallback((interaction: Interaction) => {
