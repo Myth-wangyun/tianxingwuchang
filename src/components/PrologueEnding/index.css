@@ -1,0 +1,99 @@
+.prologue-ending {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.ending-black {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #000;
+}
+
+.ending-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.5s ease-out;
+}
+
+.title-text {
+  font-size: 64rpx;
+  font-weight: bold;
+  color: #ff6b35;
+  letter-spacing: 16rpx;
+  font-family: 'Courier New', monospace;
+  text-shadow: 0 0 20rpx rgba(255, 107, 53, 0.8),
+               0 0 40rpx rgba(255, 107, 53, 0.4);
+}
+
+.title-cursor {
+  width: 4rpx;
+  height: 70rpx;
+  background-color: #ff6b35;
+  margin-left: 10rpx;
+  animation: blink 0.6s infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.ending-subtitle {
+  position: absolute;
+  bottom: 200rpx;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  animation: subtitleFade 1s ease-out;
+}
+
+.subtitle-text {
+  font-size: 36rpx;
+  color: #4a9eff;
+  letter-spacing: 8rpx;
+  opacity: 0.8;
+}
+
+@keyframes subtitleFade {
+  from { opacity: 0; transform: translateY(20rpx); }
+  to { opacity: 0.8; transform: translateY(0); }
+}
+
+.ending-white {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #fff;
+  animation: whiteFlash 1.5s ease-out;
+}
+
+@keyframes whiteFlash {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 1; }
+}

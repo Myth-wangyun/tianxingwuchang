@@ -191,7 +191,11 @@ export default function InteractivePrologue({ sceneId = 'scene1_wakeup', onCompl
     if (interaction.onComplete) {
       // 检查是否是场景ID还是交互ID
       const nextId = interaction.onComplete
-      if (nextId.startsWith('scene')) {
+      if (nextId === 'prologue_end') {
+        // 序章结束，跳转到结尾过渡页面
+        Taro.navigateTo({ url: '/pages/story/index?mode=ending' })
+        onComplete?.()
+      } else if (nextId.startsWith('scene')) {
         // 跳转到新场景
         setTimeout(() => {
           Taro.switchTab({ url: '/pages/index/index' })
@@ -222,7 +226,11 @@ export default function InteractivePrologue({ sceneId = 'scene1_wakeup', onCompl
     }
     
     setTimeout(() => {
-      if (choice.next.startsWith('scene')) {
+      if (choice.next === 'prologue_end') {
+        // 序章结束，跳转到结尾过渡页面
+        Taro.navigateTo({ url: '/pages/story/index?mode=ending' })
+        onComplete?.()
+      } else if (choice.next.startsWith('scene')) {
         Taro.switchTab({ url: '/pages/index/index' })
         onComplete?.()
       } else {
