@@ -837,3 +837,32 @@
   0%, 100% { opacity: 0.5; }
   50% { opacity: 0.8; }
 }
+
+/* ========== BGM 控制按钮 ========== */
+.bgm-toggle {
+  position: fixed;
+  top: 24px;
+  right: 20px;
+  z-index: 100;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(147, 197, 253, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  animation: bgmTogglePulse 3s infinite ease-in-out;
+}
+
+.bgm-toggle:active {
+  transform: scale(0.9);
+  border-color: rgba(147, 197, 253, 0.5);
+}
+
+@keyframes bgmTogglePulse {
+  0%, 100% { box-shadow: 0 0 8px rgba(147, 197, 253, 0.1); }
+  50% { box-shadow: 0 0 16px rgba(147, 197, 253, 0.2); }
+}

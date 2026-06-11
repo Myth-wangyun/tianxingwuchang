@@ -1,17 +1,62 @@
+import { useEffect, useRef, useState } from 'react';
 import { View, Text } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useGameStore } from '@/store/gameStore';
-import { Play, RotateCcw, Info } from 'lucide-react-taro';
+import { Play, RotateCcw, Info, Volume2, VolumeX } from 'lucide-react-taro';
 import './index.css';
 
 /**
  * 科幻风格游戏开始界面
  */
+const BGM_URL = 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/proxy_01bf0f51?sign=1783790686-09c93bb693-0-565a8d9029d993a445f44b3bc3ae715c9f7f4194c4980b0df2247b7c75619f92';
+
 const StartPage = () => {
   const gameStore = useGameStore();
   const hasSave = gameStore.resources.negentropy > 0;
+  const audioRef = useRef<Taro.InnerAudioContext | null>(null);
+  const [muted, setMuted] = useState(false);
+  const startedRef = useRef(false);
+
+  // 初始化BGM
+  useEffect(() => {
+    const audio = Taro.createInnerAudioContext();
+    audio.src = BGM_URL;
+    audio.autoplay = true;
+    audio.loop = true;
+    audio.volume = 0.4;
+    audioRef.current = audio;
+
+    // 尝试自动播放（H5可能被拦截）
+    audio.play();
+
+    return () => {
+      audio.stop();
+      audio.destroy();
+      audioRef.current = null;
+    };
+  }, []);
+
+  // 用户首次交互时确保音乐播放（处理H5 autoplay限制）
+  const ensureAudio = () => {
+    if (!startedRef.current && audioRef.current) {
+      audioRef.current.play();
+      startedRef.current = true;
+    }
+  };
+
+  const toggleMute = () => {
+    if (audioRef.current) {
+      if (muted) {
+        audioRef.current.volume = 0.4;
+      } else {
+        audioRef.current.volume = 0;
+      }
+      setMuted(!muted);
+    }
+  };
 
   const handleStartGame = () => {
+    ensureAudio();
     if (hasSave) {
       Taro.switchTab({ url: '/pages/index/index' });
     } else {
@@ -20,6 +65,7 @@ const StartPage = () => {
   };
 
   const handleContinueGame = () => {
+    ensureAudio();
     Taro.switchTab({ url: '/pages/index/index' });
   };
 
@@ -200,6 +246,18 @@ const StartPage = () => {
 
         {/* 版本信息 */}
         <Text className="version-text">V 1.0.0 · 负 熵 觉 醒</Text>
+      </View>
+
+      {/* BGM 控制按钮 */}
+      <View
+        className="bgm-toggle"
+        onClick={toggleMute}
+      >
+        {muted ? (
+          <VolumeX size={18} color="#5a6a8a" />
+        ) : (
+          <Volume2 size={18} color="#93c5fd" />
+        )}
       </View>
     </View>
   );
