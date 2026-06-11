@@ -1,9 +1,9 @@
 /**
  * 游戏主界面 - 第一章
- * 完整玩法系统：连击、收集反馈、异常多样化、背景进化
+ * 性能优化版：CSS3动画驱动，取消JS逐帧setState
  */
 import { View, Text, Image } from '@tarojs/components';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import Taro from '@tarojs/taro';
 import { getPhaseById, type GamePhase, type Dialogue, type Choice } from '@/data/transition';
 import { characterPortraits, getSpeakerName } from '@/data/characterPortraits';
@@ -15,39 +15,33 @@ import './index.css';
 interface FloatingAnomaly {
   id: string;
   x: number;
-  y: number;
+  startDelay: number;   // CSS动画延时
+  duration: number;     // CSS动画时长（秒）
   size: number;
   type: 'normal' | 'rare' | 'boss';
   behavior: 'drift' | 'wobble' | 'fast' | 'pulse' | 'escape';
-  speed: number;
-  angle: number;
   opacity: number;
   hue: number;
   phase: number;
-  life: number;
 }
 
-interface Particle {
+type ParticleBurst = {
   id: string;
   x: number;
   y: number;
-  vx: number;
-  vy: number;
-  size: number;
   color: string;
-  life: number;
-  maxLife: number;
-}
+  count: number;
+  timestamp: number;
+};
 
-interface ScorePopup {
+type ScorePopup = {
   id: string;
   x: number;
   y: number;
   text: string;
   color: string;
-  life: number;
-  maxLife: number;
-}
+  timestamp: number;
+};
 
 // ====== 常量 ======
 
@@ -60,12 +54,27 @@ const ANOMALY_COLORS = {
 const COMBO_THRESHOLDS = [3, 5, 10, 15, 25, 40];
 const COMBO_MULTIPLIERS = [1.2, 1.5, 2.0, 2.5, 3.5, 5.0];
 const COMBO_NAMES = ['连击', '小爆发', '能量涌', '异常共鸣', '熵潮', '负熵风暴'];
+const COMBO_COLORS = ['#64c8ff', '#64ff9f', '#ffc864', '#ff6464', '#c864ff', '#ff64c8'];
+
+// 生成唯一ID（轻量）
+let _idSeq = 0;
+const uid = () => `a_${++_idSeq}`;
+
+// 行为 → CSS class映射
+const BEHAVIOR_CLASS: Record<string, string> = {
+  drift: 'anim-drift',
+  wobble: 'anim-wobble',
+  fast: 'anim-fast',
+  pulse: 'anim-pulse',
+  escape: 'anim-escape',
+};
+
+const WINDOW_WIDTH = Taro.getSystemInfoSync().windowWidth;
 
 export default function GamePage() {
-  // ====== 游戏状态 ======
+  // ====== 核心游戏状态（低频更新） ======
   const [entropy, setEntropy] = useState(0);
   const [currentPhaseId, setCurrentPhaseId] = useState('intro');
-  const [floatingAnomalies, setFloatingAnomalies] = useState<FloatingAnomaly[]>([]);
   const [showNarration, setShowNarration] = useState(false);
   const [showDialogue, setShowDialogue] = useState(false);
   const [showChoice, setShowChoice] = useState(false);
@@ -76,25 +85,25 @@ export default function GamePage() {
   const [isCollecting, setIsCollecting] = useState(true);
   const [collectedCount, setCollectedCount] = useState(0);
 
-  // ====== 新增玩法状态 ======
+  // ====== 玩法反馈状态（高频，但只短暂显示） ======
   const [combo, setCombo] = useState(0);
   const [maxCombo, setMaxCombo] = useState(0);
-  const [comboTimer, setComboTimer] = useState<ReturnType<typeof setTimeout> | null>(null);
-  const [particles, setParticles] = useState<Particle[]>([]);
+  const [particleBursts, setParticleBursts] = useState<ParticleBurst[]>([]);
   const [scorePopups, setScorePopups] = useState<ScorePopup[]>([]);
-  const [rippleEffect, setRippleEffect] = useState<{ x: number; y: number; active: boolean }>({ x: 0, y: 0, active: false });
   const [screenShake, setScreenShake] = useState(0);
-  const [intensityLevel, setIntensityLevel] = useState(0); // 0-5 背景强度
-  const [showComboEffect, setShowComboEffect] = useState<{ text: string; active: boolean; color: string }>({ text: '', active: false, color: '' });
-  const animationRef = useRef<number>(0);
-  const containerRef = useRef<any>(null);
-  const particleIdRef = useRef(0);
-  const popupIdRef = useRef(0);
+  const [intensityLevel, setIntensityLevel] = useState(0);
+  const [comboFlash, setComboFlash] = useState<{ text: string; active: boolean; color: string }>({ text: '', active: false, color: '' });
 
-  // 获取当前阶段
-  const currentPhase = getPhaseById(currentPhaseId);
+  // 组合动画标记（用于触发CSS动画重新播放）
+  const [rippleKey, setRippleKey] = useState(0);
+  const [shakeTick, setShakeTick] = useState(0);
 
-  // ====== 背景强度进化 ======
+  // ====== 异常列表（高频更新但使用CSS动画，无需逐帧setState） ======
+  const [anomalies, setAnomalies] = useState<FloatingAnomaly[]>([]);
+  const comboRef = useRef(0);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ====== 背景强度 ======
   useEffect(() => {
     const level = entropy < 100 ? 0
       : entropy < 300 ? 1
@@ -105,251 +114,171 @@ export default function GamePage() {
     setIntensityLevel(level);
   }, [entropy]);
 
-  // ====== 生成异常 ======
-  const generateAnomaly = useCallback(() => {
+  // ====== 生成单个异常 ======
+  const createAnomaly = useCallback((): FloatingAnomaly => {
     const types: ('normal' | 'rare' | 'boss')[] = ['normal', 'normal', 'normal', 'normal', 'rare'];
     const type = Math.random() < 0.02 ? 'boss' : types[Math.floor(Math.random() * types.length)];
     const behaviors: ('drift' | 'wobble' | 'fast' | 'pulse' | 'escape')[] = ['drift', 'wobble', 'fast', 'pulse'];
     const behavior = type === 'boss' ? 'escape' : behaviors[Math.floor(Math.random() * behaviors.length)];
 
+    // 根据类型和行为的动画时间
+    const durationMap: Record<string, [number, number]> = {
+      drift: [5, 9], wobble: [6, 10], fast: [2.5, 4.5],
+      pulse: [7, 12], escape: [4, 7],
+    };
+    const [dMin, dMax] = durationMap[behavior] || [5, 9];
     const sizeMap = { normal: 18 + Math.random() * 12, rare: 30 + Math.random() * 15, boss: 50 + Math.random() * 20 };
 
     return {
-      id: `a_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      x: Math.random() * Taro.getSystemInfoSync().windowWidth,
-      y: -50 - Math.random() * 100,
+      id: uid(),
+      x: Math.random() * WINDOW_WIDTH,
+      startDelay: Math.random() * 0.5,
+      duration: dMin + Math.random() * (dMax - dMin),
       size: sizeMap[type],
-      type,
-      behavior,
-      speed: behavior === 'fast' ? 1.5 + Math.random() * 2 : 0.3 + Math.random() * 1.2,
-      angle: Math.random() * 360,
-      opacity: 0.5 + Math.random() * 0.5,
+      type, behavior, opacity: 0.5 + Math.random() * 0.5,
       hue: type === 'rare' ? 280 : type === 'boss' ? 0 : 180 + Math.random() * 60,
       phase: Math.random() * Math.PI * 2,
-      life: 8 + Math.random() * 12,
     };
   }, []);
 
-  // ====== 初始化异常（分阶段生成） ======
+  // ====== 生成异常批次 ======
+  const spawnBatch = useCallback((count: number) => {
+    setAnomalies(prev => [...prev, ...Array.from({ length: count }, () => createAnomaly())]);
+    // 清理超出上限的异常（CSS动画结束的会自动移除，这里防止堆积）
+    setAnomalies(prev => {
+      if (prev.length > 40) return prev.slice(-30);
+      return prev;
+    });
+  }, [createAnomaly]);
+
+  // ====== 初始化异常生成 ======
   useEffect(() => {
     if (!isCollecting) return;
+    const initialCount = 4 + intensityLevel * 2;
+    setAnomalies(Array.from({ length: initialCount }, () => createAnomaly()));
 
-    // 初始生成 - 根据强度等级决定数量
-    const count = 4 + intensityLevel * 2;
-    const initial = Array.from({ length: count }, () => generateAnomaly());
-    setFloatingAnomalies(initial);
-
-    // 生成间隔随强度变化
     const interval = setInterval(() => {
-      setFloatingAnomalies(prev => {
-        const maxAnomalies = 8 + intensityLevel * 3;
-        if (prev.length >= maxAnomalies) return prev;
-        const newCount = 1 + Math.floor(Math.random() * (1 + intensityLevel));
-        return [...prev, ...Array.from({ length: newCount }, () => generateAnomaly())];
-      });
-    }, Math.max(800, 2000 - intensityLevel * 200));
+      const batchSize = 1 + Math.floor(Math.random() * (1 + intensityLevel));
+      spawnBatch(batchSize);
+    }, Math.max(900, 2500 - intensityLevel * 250));
 
     return () => clearInterval(interval);
-  }, [isCollecting, generateAnomaly, intensityLevel]);
+  }, [isCollecting, intensityLevel, createAnomaly, spawnBatch]);
 
-  // ====== 动画循环 ======
+  // ====== 清理动画结束的异常（定时清理） ======
   useEffect(() => {
     if (!isCollecting) return;
-
-    const animate = () => {
-      setFloatingAnomalies(prev => {
-        const windowH = Taro.getSystemInfoSync().windowHeight;
-        return prev
-          .map(a => {
-            let newX = a.x;
-            let newY = a.y;
-            let newAngle = a.angle;
-
-            switch (a.behavior) {
-              case 'drift':
-                newY += a.speed;
-                newX += Math.sin(a.angle * Math.PI / 180) * 0.4;
-                newAngle += 0.5;
-                break;
-              case 'wobble':
-                newY += a.speed * 0.7;
-                newX += Math.sin(a.phase + Date.now() * 0.003) * 1.2;
-                break;
-              case 'fast':
-                newY += a.speed * 1.5;
-                newX += Math.sin(a.angle * Math.PI / 180) * 0.8;
-                newAngle += 2;
-                break;
-              case 'pulse':
-                newY += a.speed * 0.5;
-                newX += Math.sin(a.phase + Date.now() * 0.002) * 0.6;
-                break;
-              case 'escape':
-                newY -= a.speed * 0.3; // 向上逃逸
-                newX += Math.sin(a.phase + Date.now() * 0.005) * 2;
-                break;
-            }
-
-            return {
-              ...a,
-              x: newX,
-              y: newY,
-              angle: newAngle,
-              life: a.life - 0.016,
-            };
-          })
-          .filter(a => a.y < windowH + 60 && a.life > 0);
+    // 根据最慢的动画时长清理
+    const cleanup = setInterval(() => {
+      setAnomalies(prev => {
+        if (prev.length <= 6 + intensityLevel * 2) return prev;
+        // 移除最旧的一些
+        return prev.slice(-20);
       });
-
-      // 粒子更新
-      setParticles(prev => prev
-        .map(p => ({ ...p, x: p.x + p.vx, y: p.y + p.vy, vy: p.vy + 0.15, life: p.life - 1 }))
-        .filter(p => p.life > 0)
-      );
-
-      // 弹跳文字更新
-      setScorePopups(prev => prev
-        .map(s => ({ ...s, y: s.y - 1, life: s.life - 1 }))
-        .filter(s => s.life > 0)
-      );
-
-      // 屏幕震动衰减
-      setScreenShake(prev => Math.max(0, prev - 0.5));
-
-      animationRef.current = requestAnimationFrame(animate);
-    };
-
-    animationRef.current = requestAnimationFrame(animate);
-    return () => {
-      if (animationRef.current) cancelAnimationFrame(animationRef.current);
-    };
-  }, [isCollecting]);
+    }, 3000);
+    return () => clearInterval(cleanup);
+  }, [isCollecting, intensityLevel]);
 
   // ====== 连击系统 ======
   const resetCombo = useCallback(() => {
+    comboRef.current = 0;
     setCombo(0);
-    setShowComboEffect({ text: '', active: false, color: '' });
+    setComboFlash({ text: '', active: false, color: '' });
+  }, []);
+
+  const getComboMultiplier = useCallback((c: number): number => {
+    for (let i = COMBO_THRESHOLDS.length - 1; i >= 0; i--) {
+      if (c >= COMBO_THRESHOLDS[i]) return COMBO_MULTIPLIERS[i];
+    }
+    return 1;
   }, []);
 
   const handleCombo = useCallback(() => {
-    const newCombo = combo + 1;
+    const newCombo = comboRef.current + 1;
+    comboRef.current = newCombo;
     setCombo(newCombo);
     if (newCombo > maxCombo) setMaxCombo(newCombo);
 
-    // 连击超时重置
-    if (comboTimer) clearTimeout(comboTimer);
-    const timer = setTimeout(() => resetCombo(), 2000);
-    setComboTimer(timer);
+    // 重置超时
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => resetCombo(), 2000);
 
-    // 达到连击阈值显示特效
+    // 连击阈值特效
     for (let i = COMBO_THRESHOLDS.length - 1; i >= 0; i--) {
       if (newCombo >= COMBO_THRESHOLDS[i]) {
-        const color = ['#64c8ff', '#64ff9f', '#ffc864', '#ff6464', '#c864ff', '#ff64c8'][i] || '#64c8ff';
-        setShowComboEffect({ text: `${COMBO_NAMES[i]} x${newCombo}`, active: true, color });
-        setTimeout(() => setShowComboEffect(prev => ({ ...prev, active: false })), 1500);
+        setComboFlash({ text: `${COMBO_NAMES[i]} x${newCombo}`, active: true, color: COMBO_COLORS[i] });
+        setTimeout(() => setComboFlash(prev => ({ ...prev, active: false })), 1500);
         break;
       }
     }
-  }, [combo, maxCombo, comboTimer, resetCombo]);
-
-  // ====== 生成粒子爆发 ======
-  const spawnParticles = useCallback((x: number, y: number, color: string, count: number = 12) => {
-    const newParticles: Particle[] = [];
-    for (let i = 0; i < count; i++) {
-      const angle = (Math.PI * 2 / count) * i + Math.random() * 0.5;
-      const speed = 2 + Math.random() * 4;
-      particleIdRef.current += 1;
-      newParticles.push({
-        id: `p_${particleIdRef.current}`,
-        x, y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        size: 2 + Math.random() * 4,
-        color: i % 3 === 0 ? '#fff' : color,
-        life: 20 + Math.random() * 15,
-        maxLife: 35,
-      });
-    }
-    setParticles(prev => [...prev, ...newParticles]);
-  }, []);
-
-  // ====== 生成得分弹跳 ======
-  const spawnScorePopup = useCallback((x: number, y: number, text: string, color: string) => {
-    popupIdRef.current += 1;
-    setScorePopups(prev => [...prev, {
-      id: `s_${popupIdRef.current}`,
-      x: x + (Math.random() - 0.5) * 30,
-      y, text, color,
-      life: 40, maxLife: 40,
-    }]);
-  }, []);
+  }, [maxCombo, resetCombo]);
 
   // ====== 收集异常 ======
-  const handleCollectAnomaly = useCallback((id: string, anomaly: FloatingAnomaly) => {
-    setFloatingAnomalies(prev => prev.filter(a => a.id !== id));
+  const handleCollectAnomaly = useCallback((anomaly: FloatingAnomaly) => {
+    // 立即移除（视觉上消失）
+    setAnomalies(prev => prev.filter(a => a.id !== anomaly.id));
 
-    // 连击判定
+    // 连击
     handleCombo();
-    const comboMultiplier = (() => {
-      for (let i = COMBO_THRESHOLDS.length - 1; i >= 0; i--) {
-        if (combo + 1 >= COMBO_THRESHOLDS[i]) return COMBO_MULTIPLIERS[i];
-      }
-      return 1;
-    })();
+    const mult = getComboMultiplier(comboRef.current);
 
-    // 基础收益
+    // 收益
     const baseGain = anomaly.type === 'boss' ? 50 : anomaly.type === 'rare' ? 20 : 5;
-    const gained = Math.round(baseGain * comboMultiplier);
+    const gained = Math.round(baseGain * mult);
 
     setEntropy(prev => {
-      const newEntropy = prev + gained;
       setCollectedCount(c => c + 1);
-      return newEntropy;
+      return prev + gained;
     });
 
-    // 视觉反馈
+    // 粒子爆发 + 得分弹跳
     const color = ANOMALY_COLORS[anomaly.type].base;
-    spawnParticles(anomaly.x, anomaly.y, color, anomaly.type === 'boss' ? 24 : 12);
-    spawnScorePopup(anomaly.x, anomaly.y - 10,
-      comboMultiplier > 1 ? `+${gained} (x${comboMultiplier.toFixed(1)})` : `+${gained}`,
-      color
-    );
+    const bid = uid();
+    const pY = 300; // CSS动画驱动位置不可知，使用屏幕中下区域
+    setParticleBursts(prev => [...prev.slice(-5), { id: bid, x: anomaly.x, y: pY, color, count: anomaly.type === 'boss' ? 24 : 12, timestamp: Date.now() }]);
+    setScorePopups(prev => [...prev.slice(-3), {
+      id: uid(), x: anomaly.x + (Math.random() - 0.5) * 30, y: pY - 10,
+      text: mult > 1 ? `+${gained} (x${mult.toFixed(1)})` : `+${gained}`,
+      color, timestamp: Date.now(),
+    }]);
 
-    // 屏幕震动（稀有和boss）
-    if (anomaly.type === 'boss') setScreenShake(8);
-    else if (anomaly.type === 'rare') setScreenShake(3);
+    // 屏幕震动
+    if (anomaly.type === 'boss') { setScreenShake(8); setShakeTick(t => t + 1); }
+    else if (anomaly.type === 'rare') { setScreenShake(3); setShakeTick(t => t + 1); }
 
-    // 涟漪效果
-    setRippleEffect({ x: anomaly.x, y: anomaly.y, active: true });
-    setTimeout(() => setRippleEffect(prev => ({ ...prev, active: false })), 600);
-  }, [combo, handleCombo, spawnParticles, spawnScorePopup]);
+    // 涟漪
+    setRippleKey(k => k + 1);
+  }, [handleCombo, getComboMultiplier]);
 
-  // ====== 点击异常 ======
   const handleAnomalyClick = useCallback((anomaly: FloatingAnomaly) => {
     if (!isCollecting) return;
-    handleCollectAnomaly(anomaly.id, anomaly);
+    handleCollectAnomaly(anomaly);
   }, [isCollecting, handleCollectAnomaly]);
 
-  // ====== 监听负熵，检查阶段触发 ======
+  // ====== 监听负熵阈值 ======
+  // 当前阶段引用（用ref避免effect重新触发）
+  const phaseRef = useRef<GamePhase | null>(null);
+  const currentPhase = getPhaseById(currentPhaseId);
+  phaseRef.current = currentPhase || null;
+
   useEffect(() => {
-    if (!currentPhase) return;
+    const phase = phaseRef.current;
+    if (!phase || phase.type !== 'free_collect') return;
 
-    if (currentPhase.type === 'free_collect' && currentPhase.triggerEntropy && currentPhase.triggerEntropy > 0) {
-      if (entropy >= currentPhase.triggerEntropy) {
-        setIsCollecting(false);
+    if (phase.triggerEntropy && phase.triggerEntropy > 0 && entropy >= phase.triggerEntropy) {
+      setIsCollecting(false);
 
-        // 触发阶段事件
-        const nextPhase = getPhaseById(currentPhase.nextPhase);
-        if (nextPhase) {
-          setCurrentPhaseId(currentPhase.nextPhase);
-          setTimeout(() => triggerPhase(nextPhase), 500);
-        }
+      const nextPhase = getPhaseById(phase.nextPhase);
+      if (nextPhase) {
+        setCurrentPhaseId(phase.nextPhase);
+        setTimeout(() => doTriggerPhase(nextPhase), 500);
       }
     }
-  }, [entropy, currentPhase]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entropy]);
 
-  // ====== 触发阶段 ======
-  const triggerPhase = useCallback((phase: GamePhase) => {
+  // ====== 阶段触发（使用 ref+callback 避免重复渲染问题） ======
+  const doTriggerPhase = useCallback((phase: GamePhase) => {
     if (phase.type === 'narration' && phase.narrationText) {
       setShowNarration(true);
       setCurrentNarration(phase.narrationText);
@@ -377,13 +306,14 @@ export default function GamePage() {
   // ====== 旁白完成 ======
   const handleNarrationComplete = useCallback(() => {
     setShowNarration(false);
-    const nextPhaseId = currentPhase?.nextPhase || '';
-    const nextPhase = getPhaseById(nextPhaseId);
+    const phase = phaseRef.current;
+    if (!phase) return;
+    const nextPhase = getPhaseById(phase.nextPhase);
     if (nextPhase) {
       setCurrentPhaseId(nextPhase.id);
-      triggerPhase(nextPhase);
+      doTriggerPhase(nextPhase);
     }
-  }, [currentPhase, triggerPhase]);
+  }, [doTriggerPhase]);
 
   // ====== 对话下一步 ======
   const handleDialogueNext = useCallback(() => {
@@ -391,83 +321,90 @@ export default function GamePage() {
       setDialogueIndex(prev => prev + 1);
     } else {
       setShowDialogue(false);
-      const nextPhaseId = currentPhase?.nextPhase || '';
-      const nextPhase = getPhaseById(nextPhaseId);
+      const phase = phaseRef.current;
+      if (!phase) return;
+      const nextPhase = getPhaseById(phase.nextPhase);
       if (nextPhase) {
         setCurrentPhaseId(nextPhase.id);
-        setTimeout(() => triggerPhase(nextPhase), 300);
+        setTimeout(() => doTriggerPhase(nextPhase), 300);
       }
     }
-  }, [dialogueIndex, currentDialogues, currentPhase, triggerPhase]);
+  }, [dialogueIndex, currentDialogues, doTriggerPhase]);
 
   // ====== 选择处理 ======
   const handleChoice = useCallback((choice: Choice) => {
     setShowChoice(false);
-
-    if (choice.effect?.entropyChange) {
-      setEntropy(prev => prev + choice.effect!.entropyChange!);
+    const effect = choice.effect;
+    const entropyChange = effect?.entropyChange;
+    if (entropyChange !== undefined) {
+      setEntropy(prev => prev + entropyChange);
     }
-
-    const nextPhaseId = currentPhase?.nextPhase || '';
-    const nextPhase = getPhaseById(nextPhaseId);
+    const phase = phaseRef.current;
+    if (!phase) return;
+    const nextPhase = getPhaseById(phase.nextPhase);
     if (nextPhase) {
       setCurrentPhaseId(nextPhase.id);
-      setTimeout(() => triggerPhase(nextPhase), 400);
+      setTimeout(() => doTriggerPhase(nextPhase), 400);
     }
-  }, [currentPhase, triggerPhase]);
+  }, [doTriggerPhase]);
 
-  // ====== 获取下一个阈值 ======
-  const getNextThreshold = useCallback(() => {
-    if (!currentPhase) return entropy + 100;
+  // ====== 下一个阈值 ======
+  const nextThreshold = useMemo(() => {
+    const phase = phaseRef.current;
+    if (!phase || !phase.triggerEntropy) return entropy + 100;
+    return phase.triggerEntropy;
+  }, [currentPhaseId, entropy]);
 
-    const phaseOrder = ['intro', 'free_1', 'narration_1', 'free_2', 'dialogue_1', 'choice_1',
-      'free_3', 'narration_2', 'free_4', 'dialogue_2', 'choice_2',
-      'free_5', 'narration_3', 'free_6', 'dialogue_3', 'choice_3',
-      'free_7', 'chapter_end'];
+  const progressPercent = useMemo(() => {
+    const target = nextThreshold || 1;
+    return Math.min(100, (entropy / target) * 100);
+  }, [entropy, nextThreshold]);
 
-    const currentIndex = phaseOrder.indexOf(currentPhaseId);
-    let targetEntropy = entropy + 100;
-
-    for (let i = currentIndex; i < phaseOrder.length; i++) {
-      const phase = getPhaseById(phaseOrder[i]);
-      if (phase?.triggerEntropy && phase.triggerEntropy > entropy) {
-        targetEntropy = phase.triggerEntropy;
-        break;
-      }
-    }
-
-    return targetEntropy;
-  }, [currentPhaseId, currentPhase, entropy]);
-
-  const nextThreshold = getNextThreshold();
-  const progressPercent = Math.min(100, (entropy / Math.max(nextThreshold, 1)) * 100);
-
-  // ====== 获取角色立绘 ======
-  const getPortrait = (speaker: string) => {
+  // ====== 立绘 ======
+  const getPortrait = useCallback((speaker: string) => {
     if (speaker === '旁白') return null;
     const name = getSpeakerName(speaker);
     const portrait = characterPortraits[name];
     return portrait ? portrait.url : null;
-  };
+  }, []);
+
+  // ====== 渲染：震动效果 ======
+  const shakeStyle = useMemo(() => {
+    if (screenShake <= 0) return undefined;
+    return {
+      transform: `translate(${Math.sin(Date.now() * 0.05) * screenShake}px, ${Math.cos(Date.now() * 0.07) * screenShake * 0.5}px)`,
+      transition: 'transform 0.05s',
+    } as React.CSSProperties;
+  }, [screenShake, shakeTick]);
+
+  // ====== 屏幕震动衰减 ======
+  useEffect(() => {
+    if (screenShake <= 0) return;
+    const timer = setInterval(() => {
+      setScreenShake(prev => Math.max(0, prev - 0.5));
+    }, 50);
+    return () => clearInterval(timer);
+  }, [screenShake > 0]);
+
+  // ====== 清理过期的粒子爆发和弹跳文字 ======
+  useEffect(() => {
+    if (particleBursts.length === 0 && scorePopups.length === 0) return;
+    const timer = setTimeout(() => {
+      setParticleBursts(prev => prev.filter(p => Date.now() - p.timestamp < 800));
+      setScorePopups(prev => prev.filter(s => Date.now() - s.timestamp < 1000));
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [particleBursts.length, scorePopups.length]);
 
   // ====== 渲染 ======
   return (
-    <View className="game-page" style={screenShake > 0 ? {
-      transform: `translate(${Math.sin(Date.now() * 0.05) * screenShake}px, ${Math.cos(Date.now() * 0.07) * screenShake * 0.5}px)`,
-      transition: 'transform 0.05s',
-    } : {}}
-    >
-      {/* 背景层 - 随强度进化 */}
+    <View className="game-page" style={shakeStyle}>
+      {/* 背景层 */}
       <View className={`bg-layer bg-level-${intensityLevel}`}>
-        {/* 静态星点 */}
         <View className="bg-stars" />
-        {/* 异常雾气 */}
         <View className="bg-mist" />
-        {/* 能量网络 */}
         {intensityLevel >= 2 && <View className="bg-grid" />}
-        {/* 粒子流 */}
         {intensityLevel >= 3 && <View className="bg-streams" />}
-        {/* 空间扭曲 */}
         {intensityLevel >= 5 && <View className="bg-warp" />}
       </View>
 
@@ -505,40 +442,38 @@ export default function GamePage() {
       </View>
 
       {/* ====== 连击特效 ====== */}
-      {showComboEffect.active && (
+      {comboFlash.active && (
         <View className="combo-flash">
-          <Text className="combo-flash-text" style={{ color: showComboEffect.color }}>
-            {showComboEffect.text}
+          <Text className="combo-flash-text" style={{ color: comboFlash.color }}>
+            {comboFlash.text}
           </Text>
         </View>
       )}
 
       {/* ====== 涟漪效果 ====== */}
-      {rippleEffect.active && (
-        <View
-          className="ripple"
-          style={{ left: rippleEffect.x, top: rippleEffect.y }}
-        />
+      {rippleKey > 0 && (
+        <View key={rippleKey} className="ripple" />
       )}
 
-      {/* ====== 漂浮异常区域 ====== */}
-      <View className="anomaly-container" ref={containerRef}>
-        {floatingAnomalies.map(anomaly => {
+      {/* ====== 漂浮异常（CSS动画驱动，无JS逐帧） ====== */}
+      <View className="anomaly-container">
+        {anomalies.map(anomaly => {
           const colors = ANOMALY_COLORS[anomaly.type];
-          const isPulse = anomaly.behavior === 'pulse';
-          const pulseScale = isPulse ? 1 + Math.sin(Date.now() * 0.005 + anomaly.phase) * 0.2 : 0;
+          const behaviorClass = BEHAVIOR_CLASS[anomaly.behavior] || 'anim-drift';
+          const size = anomaly.size;
 
           return (
             <View
               key={anomaly.id}
-              className={`anomaly anomaly-${anomaly.type} behavior-${anomaly.behavior}`}
+              className={`anomaly anomaly-${anomaly.type} ${behaviorClass}`}
               style={{
                 left: `${anomaly.x}px`,
-                top: `${anomaly.y}px`,
-                width: `${anomaly.size}px`,
-                height: `${anomaly.size}px`,
+                top: `-${size}px`,
+                width: `${size}px`,
+                height: `${size}px`,
                 opacity: anomaly.opacity,
-                transform: `translate(-50%, -50%) ${isPulse ? `scale(${1 + pulseScale})` : ''}`,
+                animationDuration: `${anomaly.duration}s`,
+                animationDelay: `${anomaly.startDelay}s`,
                 boxShadow: `0 0 ${anomaly.type === 'boss' ? 40 : anomaly.type === 'rare' ? 25 : 15}px ${colors.glow}`,
                 borderColor: colors.base,
               }}
@@ -551,20 +486,30 @@ export default function GamePage() {
         })}
       </View>
 
-      {/* ====== 粒子层 ====== */}
-      {particles.map(p => (
-        <View
-          key={p.id}
-          className="particle"
-          style={{
-            left: `${p.x}px`,
-            top: `${p.y}px`,
-            width: `${p.size}px`,
-            height: `${p.size}px`,
-            background: p.color,
-            opacity: p.life / p.maxLife,
-          }}
-        />
+      {/* ====== 粒子爆发层（CSS动画） ====== */}
+      {particleBursts.map(burst => (
+        <View key={burst.id} className="particle-burst"
+          style={{ left: `${burst.x}px`, top: `${burst.y}px` }}
+        >
+          {Array.from({ length: 12 }).map((_, i) => {
+            const angle = (Math.PI * 2 / 12) * i;
+            const dist = 30 + Math.random() * 40;
+            return (
+              <View
+                key={i}
+                className="burst-particle"
+                style={{
+                  '--tx': `${Math.cos(angle) * dist}px`,
+                  '--ty': `${Math.sin(angle) * dist}px`,
+                  background: i % 3 === 0 ? '#fff' : burst.color,
+                  width: `${2 + Math.random() * 4}px`,
+                  height: `${2 + Math.random() * 4}px`,
+                  animationDelay: `${Math.random() * 0.1}s`,
+                } as React.CSSProperties}
+              />
+            );
+          })}
+        </View>
       ))}
 
       {/* ====== 得分弹跳 ====== */}
@@ -572,29 +517,16 @@ export default function GamePage() {
         <Text
           key={s.id}
           className="score-popup"
-          style={{
-            left: `${s.x}px`,
-            top: `${s.y}px`,
-            color: s.color,
-            opacity: s.life / s.maxLife,
-            transform: `scale(${1 + (1 - s.life / s.maxLife) * 0.2})`,
-          }}
+          style={{ left: `${s.x}px`, top: `${s.y}px`, color: s.color }}
         >
           {s.text}
         </Text>
       ))}
 
       {/* ====== 收集提示 ====== */}
-      {isCollecting && floatingAnomalies.length > 0 && (
+      {isCollecting && (
         <View className="collect-hint">
           <Text className="hint-text">点击光点收集负熵</Text>
-        </View>
-      )}
-
-      {/* ====== 进度里程碑 ====== */}
-      {isCollecting && nextThreshold > entropy && (
-        <View className="milestone-info">
-          <Text className="milestone-text">下一阶段: {nextThreshold} 负熵</Text>
         </View>
       )}
 
