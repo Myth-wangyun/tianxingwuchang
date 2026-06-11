@@ -46,6 +46,12 @@ const StartPage = () => {
 
   return (
     <View className="start-container">
+      {/* 背景网格 */}
+      <View className="grid-overlay" />
+
+      {/* 扫描线 */}
+      <View className="scan-line" />
+
       {/* 粒子系统 */}
       <View className="particles-container">
         <View className="particle particle-1" />
@@ -58,10 +64,38 @@ const StartPage = () => {
         <View className="particle particle-8" />
       </View>
 
+      {/* 异常光点 */}
+      <View className="wisp wisp-1" />
+      <View className="wisp wisp-2" />
+      <View className="wisp wisp-3" />
+      <View className="wisp wisp-4" />
+
+      {/* 数据流 */}
+      <View className="data-stream data-stream-1" />
+      <View className="data-stream data-stream-2" />
+      <View className="data-stream data-stream-3" />
+      <View className="data-stream data-stream-4" />
+      <View className="data-stream data-stream-5" />
+      <View className="data-stream data-stream-6" />
+
+      {/* 星光 */}
+      <View className="star star-1" />
+      <View className="star star-2" />
+      <View className="star star-3" />
+      <View className="star star-4" />
+      <View className="star star-5" />
+      <View className="star star-6" />
+
+      {/* 能量涟漪 */}
+      <View className="energy-ripple energy-ripple-1" />
+      <View className="energy-ripple energy-ripple-2" />
+      <View className="energy-ripple energy-ripple-3" />
+
       {/* 装饰光晕 */}
       <View className="glow-orb glow-orb-1" />
       <View className="glow-orb glow-orb-2" />
       <View className="glow-orb glow-orb-3" />
+      <View className="glow-orb glow-orb-4" />
 
       {/* 主内容 */}
       <View className="flex flex-col items-center min-h-full pt-24">
