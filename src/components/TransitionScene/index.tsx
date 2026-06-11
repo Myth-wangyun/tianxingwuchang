@@ -1,7 +1,16 @@
 import { useState, useEffect, useCallback } from 'react'
-import { View, Text } from '@tarojs/components'
+import { View, Text, Image } from '@tarojs/components'
 import { transitionData, getTransitionPhaseById, type Dialogue } from '@/data/transition'
+import { getCharacterPortrait } from '@/data/characterPortraits'
 import './index.css'
+
+// 中文speaker名 → character ID 映射（用于过渡场景）
+const transitionSpeakerMap: Record<string, string> = {
+  '林小晓': 'linxiaoxiao',
+  '玩家': 'wang',
+  '张建国': 'zhangjianguo',
+  '护士': 'linxiaoxiao',
+}
 
 export interface Props {
   onComplete: () => void
@@ -199,11 +208,24 @@ export default function TransitionScene({ onComplete }: Props) {
       case 'dialogue':
       case 'narration':
         if (currentPhase.type === 'dialogue' && currentDialogue) {
+          const charId = transitionSpeakerMap[currentDialogue.speaker]
+          const portrait = charId ? getCharacterPortrait(charId) : undefined
+          const isNarrator = currentDialogue.speaker === '旁白'
+          
           return (
             <View className="dialogue-overlay" onClick={handleScreenTap}>
               <View className="dialogue-container">
+                {!isNarrator && portrait && (
+                  <View className="dialogue-portrait">
+                    <Image
+                      className="dialogue-portrait-img"
+                      src={portrait.portraitUrl}
+                      mode="aspectFill"
+                    />
+                  </View>
+                )}
                 <View className="dialogue-speaker">
-                  <Text className={`speaker-name ${currentDialogue.speaker === '旁白' ? 'narrator' : ''}`}>
+                  <Text className={`speaker-name ${isNarrator ? 'narrator' : ''}`}>
                     {currentDialogue.speaker}
                   </Text>
                 </View>

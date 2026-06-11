@@ -3,11 +3,13 @@
  * 完整实现《如常的一天》5个场景
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { View, Text, Image, ScrollView } from '@tarojs/components';
+import { View, Text, Image, ScrollView, Video } from '@tarojs/components';
 import { 
   getSceneById, 
   SCENE_IMAGE_URLS,
 } from '@/data/prologueScenes';
+import { getCharacterPortrait, getSpeakerName as getPortraitName } from '@/data/characterPortraits';
+import { getAnimationByScene, type CutsceneAnimation } from '@/data/cutsceneAnimations';
 import { SciButton, SciChoiceButton } from '@/components/SciButton';
 import './index.css';
 
@@ -133,6 +135,8 @@ const DialogueBubble: React.FC<{
   const isNarration = dialogue.speaker === 'narration';
   const isSystem = dialogue.speaker === 'system';
   const color = speakerColors[dialogue.speaker] || '#ffffff';
+  const portrait = getCharacterPortrait(dialogue.speaker);
+  const displayName = getPortraitName(dialogue.speaker);
 
   return (
     <View 
@@ -140,13 +144,27 @@ const DialogueBubble: React.FC<{
       onClick={onTap}
     >
       {!isNarration && !isSystem && (
+        <View className="dialogue-bubble__header">
+          {portrait && (
+            <View className="dialogue-bubble__avatar">
+              <Image
+                className="dialogue-bubble__avatar-img"
+                src={portrait.portraitUrl}
+                mode="aspectFill"
+              />
+            </View>
+          )}
+          <View className="dialogue-bubble__speaker" style={{ color }}>
+            <Text className="dialogue-bubble__speaker-text">{displayName}</Text>
+            {portrait && (
+              <Text className="dialogue-bubble__title-text">{portrait.title}</Text>
+            )}
+          </View>
+        </View>
+      )}
+      {(isNarration || isSystem) && (
         <View className="dialogue-bubble__speaker" style={{ color }}>
-          <Text className="dialogue-bubble__speaker-text">
-            {dialogue.speaker === 'player' ? '你' : 
-             dialogue.speaker === 'nurse' ? '护士' :
-             dialogue.speaker === 'patient' ? '病人' :
-             dialogue.speaker === 'guard' ? '保安' : '陌生人'}
-          </Text>
+          <Text className="dialogue-bubble__speaker-text">{displayName}</Text>
         </View>
       )}
       <View className="dialogue-bubble__content">
@@ -157,6 +175,40 @@ const DialogueBubble: React.FC<{
       {isSystem && (
         <View className="dialogue-bubble__system-indicator" />
       )}
+    </View>
+  );
+};
+
+// 过场动画覆盖层
+const CutsceneOverlay: React.FC<{
+  animation: CutsceneAnimation;
+  onEnd: () => void;
+}> = ({ animation, onEnd }) => {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onEnd();
+    }, animation.duration * 1000);
+    return () => clearTimeout(timer);
+  }, [animation, onEnd]);
+
+  return (
+    <View className="cutscene-overlay" onClick={onEnd}>
+      <Video
+        className="cutscene-video"
+        src={animation.videoUrl}
+        autoplay
+        loop={false}
+        controls={false}
+        muted
+        objectFit="cover"
+      />
+      <View className="cutscene-overlay__gradient" />
+      <View className="cutscene-overlay__title">
+        <Text className="cutscene-overlay__title-text">{animation.name}</Text>
+      </View>
+      <View className="cutscene-overlay__hint">
+        <Text className="cutscene-overlay__hint-text">跳过</Text>
+      </View>
     </View>
   );
 };
@@ -293,6 +345,7 @@ const InteractivePrologue: React.FC<Props> = ({ onComplete }) => {
   const [showInteractions, setShowInteractions] = useState(false);
   const [activeEffects, setActiveEffects] = useState<VisualEffect[]>([]);
   const [isTyping, setIsTyping] = useState(false);
+  const [activeAnimation, setActiveAnimation] = useState<CutsceneAnimation | null>(null);
   const scrollRef = useRef<any>(null);
 
   const currentScene = getSceneById(currentSceneId);
@@ -331,6 +384,24 @@ const InteractivePrologue: React.FC<Props> = ({ onComplete }) => {
 
   // 处理交互完成
   const handleInteractionComplete = useCallback((nextSceneId: string) => {
+    // 检查过场动画
+    const animations = getAnimationByScene(nextSceneId);
+    if (animations.length > 0) {
+      setActiveAnimation(animations[0]);
+      setTimeout(() => {
+        setActiveAnimation(null);
+        const nextScene = getSceneById(nextSceneId);
+        if (nextScene) {
+          setCurrentSceneId(nextSceneId);
+          setDialogueIndex(0);
+          setShowInteractions(false);
+          scrollToBottom();
+        } else if (onComplete) {
+          onComplete();
+        }
+      }, animations[0].duration * 1000);
+      return;
+    }
     const nextScene = getSceneById(nextSceneId);
     if (!nextScene) {
       // 序章结束，调用onComplete回调通知父组件
@@ -399,6 +470,14 @@ const InteractivePrologue: React.FC<Props> = ({ onComplete }) => {
 
   return (
     <View className="interactive-prologue" onClick={handleScreenTap}>
+      {/* 过场动画覆盖层 */}
+      {activeAnimation && (
+        <CutsceneOverlay
+          animation={activeAnimation}
+          onEnd={() => setActiveAnimation(null)}
+        />
+      )}
+
       {/* 场景背景 */}
       <SceneBackground imageKey={currentScene.imageKey} />
 
