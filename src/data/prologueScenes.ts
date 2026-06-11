@@ -47,14 +47,14 @@ export interface VisualEffect {
 
 // ==================== TOS 背景图 URL ====================
 export const SCENE_IMAGE_URLS: Record<string, string> = {
-  // 序章7场景
-  scene1_oncall: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_e90098e3-658f-449c-a3af-08d846f121f3.jpeg',
-  scene2_corridor: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_83bd41db-b020-4b04-bb71-5d76673c052d.jpeg',
-  scene3_emergency: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_24017039-2528-4e41-857c-3f684ff30d8b.jpeg',
-  scene4_floor3: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_4d92a402-9511-40b4-92c6-3b4588bb83d1.jpeg',
-  scene5_nursestation: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_622a601d-e6e0-4c0c-968d-b38d21ea1f33.jpeg',
-  scene6_rooftop: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_50eed0d0-fe3b-4832-8eb6-59727b3105c0.jpeg',
-  scene7_oncall_night: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_a0a11556-677b-4948-87ab-553732e6a8cd.jpeg',
+  // 序章7场景（新生成，已验证200 OK）
+  scene1_oncall: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_4dff71d0-93ad-4522-93d0-8a8fe5e1c756.jpeg?sign=1812729077-cd2e35fd7c-0-39439967c9d01c0be39f6033559f54bff68c6486be0e9af9f339eed94e09bbf1',
+  scene2_corridor: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_e3e3220b-6709-4e6a-bdce-2ad8098f17fb.jpeg?sign=1812729098-9936f8d1a4-0-9f24b813b6a5a10c194cc7723770ea4d7bfd4354f2ad8cce2d104129235f42bb',
+  scene3_emergency: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_1fcfc834-17cb-43ef-8795-0dbe9f6640c8.jpeg?sign=1812729134-0c7a944d48-0-6c9f4408f04bf6766094736cf42e0effb8b9d092eea0e5cbbab6dd723d51b7c7',
+  scene4_floor3: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_22cf0fee-79dd-4b38-b969-a65d976dd031.jpeg?sign=1812729165-0bfab2f33a-0-34fe209a2e7353b76ce7d1466dac84bffc0538dea2599358d79aa7b2133fd815',
+  scene5_nursestation: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_8f7b4194-cab0-48af-9d3e-bc7e6927c576.jpeg?sign=1812729193-8c5b879d65-0-1ca58ec98ec27df2b427fbfa933c6d7d956b2ef384453a6aa976bfffe6bec3b8',
+  scene6_rooftop: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_83a49cac-5677-41f1-9543-75e4577c9994.jpeg?sign=1812729368-818e39d0d1-0-3a54cd96253f57ede4dba29112346bac54e1b627062e73103016c7a63f9a1446',
+  scene7_oncall_night: 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/image/generate_image_b18b7db9-e6c6-4ddb-947f-fe429af10900.jpeg?sign=1812729303-6cf136bff1-0-37e0b3ed0f73dfca12c8f22f74593af8d3b3283d967c3d17b1074e1800e42bae',
 }
 
 // ==================== 场景定义 ====================

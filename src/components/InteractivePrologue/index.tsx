@@ -288,7 +288,7 @@ interface Props {
 }
 
 const InteractivePrologue: React.FC<Props> = ({ onComplete }) => {
-  const [currentSceneId, setCurrentSceneId] = useState<string>('scene1_wakeup');
+  const [currentSceneId, setCurrentSceneId] = useState<string>('scene1_oncall');
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [showInteractions, setShowInteractions] = useState(false);
   const [activeEffects, setActiveEffects] = useState<VisualEffect[]>([]);
