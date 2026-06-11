@@ -13,9 +13,9 @@ import './index.css';
 
 // 类型定义
 interface Dialogue {
-  speaker: 'player' | 'narration' | 'system' | 'nurse' | 'patient' | 'guard' | 'stranger';
+  speaker: 'player' | 'narration' | 'system' | 'nurse' | 'patient' | 'guard' | 'stranger' | 'doctor' | 'linxiaoxiao' | 'zhangjianguo' | 'chenguohua';
   text: string;
-  emotion?: 'normal' | 'worried' | 'surprised' | 'confused';
+  emotion?: 'normal' | 'worried' | 'surprised' | 'confused' | 'gentle' | 'serious' | 'mysterious';
 }
 
 interface Choice {
@@ -40,7 +40,7 @@ interface Interaction {
 }
 
 interface VisualEffect {
-  type: 'frost' | 'glitch' | 'shake' | 'scanline' | 'double_vision' | 'freeze_frame' | 'gray_haze' | 'energy_flow';
+  type: 'frost' | 'glitch' | 'shake' | 'scanline' | 'double_vision' | 'freeze_frame' | 'gray_haze' | 'energy_flow' | 'lights_flicker' | 'clock_reverse' | 'time_freeze' | 'sky_glitch' | 'echo_repeat';
   target?: string;
   duration?: number;
   intensity?: number;
@@ -55,6 +55,10 @@ const speakerColors: Record<string, string> = {
   patient: '#ffcc88',
   guard: '#88ccff',
   stranger: '#aaaaff',
+  doctor: '#88ddff',
+  linxiaoxiao: '#ff99dd',
+  zhangjianguo: '#ddaa66',
+  chenguohua: '#8888ff',
 };
 
 // 视觉效果组件
