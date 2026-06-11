@@ -1,46 +1,28 @@
-import { View, Text, Image } from '@tarojs/components';
+import { View, Text } from '@tarojs/components';
 import Taro from '@tarojs/taro';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Sparkles, Play, BookOpen, RotateCcw } from 'lucide-react-taro';
 import { useGameStore } from '@/store/gameStore';
+import { Play, RotateCcw, Info } from 'lucide-react-taro';
 import './index.css';
 
-const BACKGROUND_IMAGE = 'https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2Fimage.png&nonce=43bc5d86-1373-4f5e-8606-2bb7dd14149e&project_id=7631959821998161930&sign=e21038788541e1d87e4dc9a4c18a49ff51a54a5cbd9d33380069702c18e268d4';
-
 /**
- * 游戏开始界面
+ * 科幻风格游戏开始界面
  */
 const StartPage = () => {
   const gameStore = useGameStore();
-
-  // 检查是否有存档
   const hasSave = gameStore.resources.negentropy > 0;
 
-  // 开始游戏
   const handleStartGame = () => {
-    // 检查是否已经完成序章
     if (hasSave) {
-      // 进入主界面
-      Taro.switchTab({
-        url: '/pages/index/index',
-      });
+      Taro.switchTab({ url: '/pages/index/index' });
     } else {
-      // 进入序章剧情 - 使用 reLaunch 可以跳转到任何页面
-      Taro.reLaunch({
-        url: '/pages/story/index?chapter=prologue',
-      });
+      Taro.reLaunch({ url: '/pages/story/index?chapter=prologue' });
     }
   };
 
-  // 继续游戏
   const handleContinueGame = () => {
-    Taro.switchTab({
-      url: '/pages/index/index',
-    });
+    Taro.switchTab({ url: '/pages/index/index' });
   };
 
-  // 重新开始
   const handleResetGame = () => {
     Taro.showModal({
       title: '确认重置',
@@ -48,112 +30,122 @@ const StartPage = () => {
       success: (res) => {
         if (res.confirm) {
           gameStore.resetGame();
-          Taro.showToast({
-            title: '已重置游戏',
-            icon: 'success',
-          });
+          Taro.showToast({ title: '已重置游戏', icon: 'success' });
         }
       },
     });
   };
 
-  // 关于游戏
   const handleAbout = () => {
     Taro.showModal({
       title: '关于《天行无常》',
-      content: '一款放置收集 + 场景探索 + 剧情解谜 + 策略养成融合的游戏。玩家扮演世界崩塌中的觉醒者，通过收集负熵、稳定区域、探索真相，最终做出震撼的结局选择。\n\n开发版本 v1.0',
+      content: '一款放置收集 + 场景探索 + 剧情解谜 + 策略养成融合的游戏。玩家扮演世界崩塌中的觉醒者，通过收集负熵、稳定区域、探索真相，最终做出震撼的结局选择。',
       showCancel: false,
     });
   };
 
   return (
-    <View className="min-h-full relative">
-      {/* 背景图片 */}
-      <Image
-        src={BACKGROUND_IMAGE}
-        className="absolute inset-0 w-full h-full"
-        mode="aspectFill"
-      />
+    <View className="start-container">
+      {/* 粒子系统 */}
+      <View className="particles-container">
+        <View className="particle particle-1" />
+        <View className="particle particle-2" />
+        <View className="particle particle-3" />
+        <View className="particle particle-4" />
+        <View className="particle particle-5" />
+        <View className="particle particle-6" />
+        <View className="particle particle-7" />
+        <View className="particle particle-8" />
+      </View>
 
-      {/* 半透明遮罩 */}
-      <View className="absolute inset-0 bg-black bg-opacity-60" />
+      {/* 装饰光晕 */}
+      <View className="glow-orb glow-orb-1" />
+      <View className="glow-orb glow-orb-2" />
+      <View className="glow-orb glow-orb-3" />
 
-      {/* 主内容区 */}
-      <View className="relative z-10 flex flex-col items-center justify-center min-h-full px-6">
-        {/* 游戏标题 */}
-        <View className="mb-8 text-center">
-          <View className="flex justify-center mb-4">
-            <Sparkles size={64} color="#f59e0b" />
-          </View>
-          <Text className="block text-4xl font-bold text-white mb-2">天行无常-末日</Text>
-          <Text className="text-lg text-slate-300">World in Collapse</Text>
-          {hasSave && (
-            <View className="mt-4">
-              <Text className="text-sm text-amber-400">
-                已收集 {gameStore.resources.negentropy.toLocaleString()} 负熵
-              </Text>
-            </View>
-          )}
+      {/* 主内容 */}
+      <View className="flex flex-col items-center min-h-full pt-24">
+        {/* 顶部装饰环 */}
+        <View className="ring-container">
+          <View className="ring-outer" />
+          <View className="ring-mid" />
+          <View className="ring-inner" />
+          <View className="ring-center" />
         </View>
 
-        {/* 主要按钮 */}
-        <View className="w-full max-w-sm space-y-4">
-          {/* 开始游戏 / 继续游戏 */}
-          <Card className="bg-slate-800 bg-opacity-60 backdrop-blur border-slate-700">
-            <Button
-              onClick={handleStartGame}
-              className="w-full h-16 bg-gradient-to-r from-amber-600 to-orange-600 text-lg font-semibold"
-            >
-              <View className="flex items-center justify-center gap-3">
-                <Play size={24} color="#ffffff" />
-                <Text>{hasSave ? '继续游戏' : '开始游戏'}</Text>
-              </View>
-            </Button>
-          </Card>
+        {/* 游戏标题 */}
+        <View className="text-center mb-10">
+          <Text className="title-main block">
+            天行无常
+          </Text>
+          <Text className="title-sub block">
+            WORLD IN COLLAPSE
+          </Text>
+          <View className="title-separator" />
+          <Text className="subtitle-line block">
+            末 日 秩 序 · 熵 增 崩 溃
+          </Text>
+        </View>
 
-          {/* 继续游戏按钮（仅在有存档时显示） */}
+        {/* 负熵信息 */}
+        {hasSave && (
+          <View className="mb-6 px-6 py-2 rounded-full" style={{ border: '1px solid rgba(251, 191, 36, 0.2)', background: 'rgba(251, 191, 36, 0.05)' }}>
+            <Text className="text-sm text-amber-400">
+              已收集 {gameStore.resources.negentropy.toLocaleString()} 负熵
+            </Text>
+          </View>
+        )}
+
+        {/* 按钮区域 */}
+        <View className="buttons-container">
+          {/* 开始/继续游戏 */}
+          <View
+            className="sci-fi-btn sci-fi-btn-primary"
+            onClick={handleStartGame}
+          >
+            <View className="flex items-center justify-center h-full">
+              <Play size={18} color="#93c5fd" className="sci-fi-btn-icon" />
+              <Text>{hasSave ? '继续游戏' : '开始游戏'}</Text>
+            </View>
+          </View>
+
+          {/* 查看进度（仅存档） */}
           {hasSave && (
-            <Card className="bg-slate-800 bg-opacity-60 backdrop-blur border-slate-700">
-              <Button
-                onClick={handleContinueGame}
-                className="w-full h-14 bg-gradient-to-r from-blue-600 to-indigo-600 text-base font-semibold"
-              >
-                <View className="flex items-center justify-center gap-2">
-                  <RotateCcw size={20} color="#ffffff" />
-                  <Text>查看进度</Text>
-                </View>
-              </Button>
-            </Card>
+            <View
+              className="sci-fi-btn sci-fi-btn-primary"
+              onClick={handleContinueGame}
+            >
+              <View className="flex items-center justify-center h-full">
+                <RotateCcw size={16} color="#93c5fd" className="sci-fi-btn-icon" />
+                <Text>查看进度</Text>
+              </View>
+            </View>
           )}
 
           {/* 关于游戏 */}
-          <Card className="bg-slate-800 bg-opacity-60 backdrop-blur border-slate-700">
-            <Button
-              onClick={handleAbout}
-              className="w-full h-12 bg-slate-700 hover:bg-slate-600 text-base"
-            >
-              <View className="flex items-center justify-center gap-2">
-                <BookOpen size={20} color="#94a3b8" />
-                <Text className="text-slate-300">关于游戏</Text>
-              </View>
-            </Button>
-          </Card>
+          <View
+            className="sci-fi-btn sci-fi-btn-secondary"
+            onClick={handleAbout}
+          >
+            <View className="flex items-center justify-center h-full">
+              <Info size={14} color="#94a3b8" className="sci-fi-btn-icon" />
+              <Text>关于游戏</Text>
+            </View>
+          </View>
+
+          <View className="btn-decoration" />
 
           {/* 重新开始 */}
-          <View className="pt-4 text-center">
-            <Button
-              onClick={handleResetGame}
-              className="bg-transparent border-0 text-slate-500 text-sm"
-            >
-              重新开始游戏
-            </Button>
+          <View
+            className="sci-fi-btn sci-fi-btn-danger"
+            onClick={handleResetGame}
+          >
+            <Text>重新开始</Text>
           </View>
         </View>
 
         {/* 版本信息 */}
-        <View className="mt-8 text-center">
-          <Text className="text-xs text-slate-600">v1.0.0</Text>
-        </View>
+        <Text className="version-text">V 1.0.0 · 负 熵 觉 醒</Text>
       </View>
     </View>
   );
