@@ -430,15 +430,6 @@ const InteractivePrologue: React.FC<Props> = ({ onComplete }) => {
     }
   }, [handleInteractionComplete]);
 
-  // 点击跳过打字
-  const handleScreenTap = useCallback(() => {
-    if (isTyping) {
-      setIsTyping(false);
-    } else if (!showInteractions) {
-      nextDialogue();
-    }
-  }, [isTyping, showInteractions, nextDialogue]);
-
   // 监听效果结束
   const handleEffectEnd = useCallback(() => {
     setActiveEffects([]);
@@ -469,7 +460,7 @@ const InteractivePrologue: React.FC<Props> = ({ onComplete }) => {
   const currentDialogue = currentScene.dialogues[dialogueIndex];
 
   return (
-    <View className="interactive-prologue" onClick={handleScreenTap}>
+    <View className="interactive-prologue">
       {/* 过场动画覆盖层 */}
       {activeAnimation && (
         <CutsceneOverlay
@@ -511,14 +502,26 @@ const InteractivePrologue: React.FC<Props> = ({ onComplete }) => {
             <DialogueBubble key={i} dialogue={d} />
           ))}
 
-          {/* 当前对话 */}
+          {/* 当前对话 - 点击推进 */}
           {currentDialogue && (
-            <DialogueBubble dialogue={currentDialogue} />
+            <View
+              className="dialogue-area__current"
+              onClick={(e) => {
+                e?.stopPropagation?.();
+                if (isTyping) {
+                  setIsTyping(false);
+                } else if (!showInteractions) {
+                  nextDialogue();
+                }
+              }}
+            >
+              <DialogueBubble dialogue={currentDialogue} />
+            </View>
           )}
 
           {/* 交互区域 */}
           {showInteractions && currentScene.interactions.length > 0 && (
-            <View className="interactions-container">
+            <View className="interactions-container" onClick={(e) => e?.stopPropagation?.()}>
               {/* 点击交互 */}
               {currentScene.interactions.map((interaction) => {
                 if (interaction.type === 'tap') {
@@ -528,17 +531,17 @@ const InteractivePrologue: React.FC<Props> = ({ onComplete }) => {
                         label={interaction.label}
                         icon={interaction.icon}
                         onClick={(e) => {
-                          e?.stopPropagation?.();
-                          if (interaction.resultDialogue) {
-                            setTimeout(() => {
+                            e?.stopPropagation?.();
+                            // 如果有结果对话，先展示再继续
+                            if (interaction.resultDialogue && interaction.resultDialogue.length > 0) {
+                              // 将结果对话添加到下一个场景或直接推进
                               if (interaction.onComplete) {
                                 handleInteractionComplete(interaction.onComplete);
                               }
-                            }, interaction.resultDialogue.length * 2000);
-                          } else if (interaction.onComplete) {
-                            handleInteractionComplete(interaction.onComplete);
-                          }
-                        }}
+                            } else if (interaction.onComplete) {
+                              handleInteractionComplete(interaction.onComplete);
+                            }
+                          }}
                         variant="primary"
                         size="large"
                       />
