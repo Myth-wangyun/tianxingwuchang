@@ -51,8 +51,9 @@ const StartPage = () => {
 
       {/* 扫描线 */}
       <View className="scan-line" />
+      <View className="scan-line-2" />
 
-      {/* 粒子系统 */}
+      {/* 粒子系统（16个） */}
       <View className="particles-container">
         <View className="particle particle-1" />
         <View className="particle particle-2" />
@@ -62,6 +63,14 @@ const StartPage = () => {
         <View className="particle particle-6" />
         <View className="particle particle-7" />
         <View className="particle particle-8" />
+        <View className="particle particle-9" />
+        <View className="particle particle-10" />
+        <View className="particle particle-11" />
+        <View className="particle particle-12" />
+        <View className="particle particle-13" />
+        <View className="particle particle-14" />
+        <View className="particle particle-15" />
+        <View className="particle particle-16" />
       </View>
 
       {/* 异常光点 */}
@@ -69,6 +78,8 @@ const StartPage = () => {
       <View className="wisp wisp-2" />
       <View className="wisp wisp-3" />
       <View className="wisp wisp-4" />
+      <View className="wisp wisp-5" />
+      <View className="wisp wisp-6" />
 
       {/* 数据流 */}
       <View className="data-stream data-stream-1" />
@@ -77,6 +88,8 @@ const StartPage = () => {
       <View className="data-stream data-stream-4" />
       <View className="data-stream data-stream-5" />
       <View className="data-stream data-stream-6" />
+      <View className="data-stream data-stream-7" />
+      <View className="data-stream data-stream-8" />
 
       {/* 星光 */}
       <View className="star star-1" />
@@ -85,30 +98,39 @@ const StartPage = () => {
       <View className="star star-4" />
       <View className="star star-5" />
       <View className="star star-6" />
+      <View className="star star-7" />
+      <View className="star star-8" />
+      <View className="star star-9" />
+      <View className="star star-10" />
 
       {/* 能量涟漪 */}
       <View className="energy-ripple energy-ripple-1" />
       <View className="energy-ripple energy-ripple-2" />
       <View className="energy-ripple energy-ripple-3" />
+      <View className="energy-ripple energy-ripple-4" />
+      <View className="energy-ripple energy-ripple-5" />
 
       {/* 装饰光晕 */}
       <View className="glow-orb glow-orb-1" />
       <View className="glow-orb glow-orb-2" />
       <View className="glow-orb glow-orb-3" />
       <View className="glow-orb glow-orb-4" />
+      <View className="glow-orb glow-orb-5" />
 
       {/* 主内容 */}
-      <View className="flex flex-col items-center min-h-full pt-24">
+      <View className="flex flex-col items-center min-h-full pt-20">
         {/* 顶部装饰环 */}
         <View className="ring-container">
           <View className="ring-outer" />
           <View className="ring-mid" />
           <View className="ring-inner" />
           <View className="ring-center" />
+          <View className="orbit-dot orbit-dot-1" />
+          <View className="orbit-dot orbit-dot-2" />
         </View>
 
         {/* 游戏标题 */}
-        <View className="text-center mb-10">
+        <View className="text-center mb-12">
           <Text className="title-main block">
             天行无常
           </Text>
@@ -123,10 +145,8 @@ const StartPage = () => {
 
         {/* 负熵信息 */}
         {hasSave && (
-          <View className="mb-6 px-6 py-2 rounded-full" style={{ border: '1px solid rgba(251, 191, 36, 0.2)', background: 'rgba(251, 191, 36, 0.05)' }}>
-            <Text className="text-sm text-amber-400">
-              已收集 {gameStore.resources.negentropy.toLocaleString()} 负熵
-            </Text>
+          <View className="neg-info mb-6">
+            <Text className="neg-text block">已收集 {gameStore.resources.negentropy.toLocaleString()} 负熵</Text>
           </View>
         )}
 
@@ -138,8 +158,8 @@ const StartPage = () => {
             onClick={handleStartGame}
           >
             <View className="flex items-center justify-center h-full">
-              <Play size={18} color="#93c5fd" className="sci-fi-btn-icon" />
-              <Text>{hasSave ? '继续游戏' : '开始游戏'}</Text>
+              <Play size={20} color="#93c5fd" className="sci-fi-btn-icon" />
+              <Text className="block">{hasSave ? '继 续 游 戏' : '开 始 游 戏'}</Text>
             </View>
           </View>
 
@@ -150,8 +170,8 @@ const StartPage = () => {
               onClick={handleContinueGame}
             >
               <View className="flex items-center justify-center h-full">
-                <RotateCcw size={16} color="#93c5fd" className="sci-fi-btn-icon" />
-                <Text>查看进度</Text>
+                <RotateCcw size={18} color="#93c5fd" className="sci-fi-btn-icon" />
+                <Text className="block">查 看 进 度</Text>
               </View>
             </View>
           )}
@@ -162,8 +182,8 @@ const StartPage = () => {
             onClick={handleAbout}
           >
             <View className="flex items-center justify-center h-full">
-              <Info size={14} color="#94a3b8" className="sci-fi-btn-icon" />
-              <Text>关于游戏</Text>
+              <Info size={16} color="#94a3b8" className="sci-fi-btn-icon" />
+              <Text className="block">关 于 游 戏</Text>
             </View>
           </View>
 
@@ -174,7 +194,7 @@ const StartPage = () => {
             className="sci-fi-btn sci-fi-btn-danger"
             onClick={handleResetGame}
           >
-            <Text>重新开始</Text>
+            <Text className="block">重 新 开 始</Text>
           </View>
         </View>
 
