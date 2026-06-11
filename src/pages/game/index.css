@@ -650,3 +650,40 @@
   0% { opacity: 0; }
   100% { opacity: 1; }
 }
+
+/* ====== BGM 按钮 ====== */
+.bgm-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  position: relative;
+}
+.bgm-icon {
+  font-size: 18px;
+  color: rgba(100,200,255,0.7);
+  transition: all 0.3s;
+}
+.bgm-icon.muted {
+  opacity: 0.3;
+  text-decoration: line-through;
+}
+.bgm-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  transition: all 0.3s;
+}
+.bgm-indicator.on {
+  background: rgba(100,200,255,0.8);
+  box-shadow: 0 0 6px rgba(100,200,255,0.6);
+  animation: bgmPulse 2s ease-in-out infinite;
+}
+.bgm-indicator.off {
+  background: rgba(255,80,80,0.4);
+}
+@keyframes bgmPulse {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.3); }
+}

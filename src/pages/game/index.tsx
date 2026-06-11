@@ -98,6 +98,10 @@ export default function GamePage() {
   const [rippleKey, setRippleKey] = useState(0);
   const [shakeTick, setShakeTick] = useState(0);
 
+  // ====== BGM ======
+  const audioRef = useRef<Taro.InnerAudioContext | null>(null);
+  const [bgmPlaying, setBgmPlaying] = useState(true);
+
   // ====== 异常列表（高频更新但使用CSS动画，无需逐帧setState） ======
   const [anomalies, setAnomalies] = useState<FloatingAnomaly[]>([]);
   const comboRef = useRef(0);
@@ -386,6 +390,38 @@ export default function GamePage() {
     return () => clearInterval(timer);
   }, [screenShake > 0]);
 
+  // ====== BGM ======
+  useEffect(() => {
+    const audio = Taro.createInnerAudioContext();
+    audio.src = 'https://coze-coding-project.tos.coze.site/coze_storage_7631960854501589038/proxy_9e8c4ce9?sign=1783790827-54ef11a0c1-0-16924bde227334fd93b328b3b5980b43ce1ab32f1376b1237fddb94805577af';
+    audio.autoplay = true;
+    audio.loop = true;
+    audio.volume = 0.4;
+    audioRef.current = audio;
+
+    // H5 autoplay 可能被拦截，首次交互恢复
+    const handleFirstTap = () => {
+      if (audio.paused) { try { audio.play(); } catch {} }
+    };
+    document.addEventListener?.('click', handleFirstTap, { once: true });
+
+    return () => {
+      document.removeEventListener?.('click', handleFirstTap);
+      audio.stop();
+      audio.destroy();
+      audioRef.current = null;
+    };
+  }, []);
+
+  const toggleBgm = useCallback(() => {
+    if (!audioRef.current) return;
+    setBgmPlaying(prev => {
+      if (prev) audioRef.current?.pause();
+      else { try { audioRef.current?.play(); } catch {} }
+      return !prev;
+    });
+  }, []);
+
   // ====== 清理过期的粒子爆发和弹跳文字 ======
   useEffect(() => {
     if (particleBursts.length === 0 && scorePopups.length === 0) return;
@@ -430,6 +466,12 @@ export default function GamePage() {
           </View>
         </View>
         <View className="header-right">
+          <View className="bgm-btn" onClick={() => { toggleBgm(); }}>
+            <Text className={`bgm-icon ${bgmPlaying ? 'playing' : 'muted'}`}>
+              {bgmPlaying ? '♪' : '♪'}
+            </Text>
+            <View className={`bgm-indicator ${bgmPlaying ? 'on' : 'off'}`} />
+          </View>
           <Text className="collect-label">收集</Text>
           <Text className="collect-value">{collectedCount}</Text>
         </View>
